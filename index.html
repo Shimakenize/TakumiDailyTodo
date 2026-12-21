@@ -15,7 +15,7 @@ button{font-family:inherit;cursor:pointer}
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 header{background:var(--ink);color:#fff;padding:8px 10px 8px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;z-index:5}
 .toprow{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#B8C4CF;letter-spacing:.04em}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#26323E;padding:3px;border-radius:9px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#26323E;padding:3px;border-radius:9px}
 .seg button{height:32px;border:0;border-radius:7px;font-size:12px;white-space:nowrap;padding:0 2px;letter-spacing:-.02em;font-weight:700;background:transparent;color:#B8C4CF}
 .seg button.on{background:#fff;color:var(--ink)}
 .daynav{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -166,6 +166,7 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
   <header>
     <div class="toprow"><span id="who">TAKUMI · 1年1組</span><span id="dismiss"></span></div>
     <div class="seg" id="tabs">
+      <button type="button" data-tab="td">きょう</button>
       <button type="button" data-tab="tt">時間割</button>
       <button type="button" data-tab="sc">予定</button>
       <button type="button" data-tab="ck">帰宅チェック</button>
@@ -187,7 +188,7 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.7.0';
+  var UI_BUILD='0.8.0';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -577,6 +578,44 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
     Array.prototype.forEach.call(document.querySelectorAll('[data-day]'),function(b){b.onclick=function(){go(b.getAttribute('data-day'));};});
   }
   function go(ymd){if(S.tab==='fam')S.tab='tt';S.sel=ymd;S.form=null;S.editing=false;renderHeader();render();if(S.tab==='ck')loadState();}
+  // ---- きょうやることリスト（2026-12-21）----
+  // 単語帳は毎日。ほかは管理者が依頼した内容（GAS の ADMIN_TODOS / todos シート）。タップで完了を切替。リンクはアプリを開く
+  var TD={byDate:{},loading:false};
+  function loadTodos(){
+    var d=S.sel;
+    TD.loading=true;TD.err='';
+    api('api/todos',{date:d}).then(function(r){TD.byDate[d]=r.items;TD.loading=false;if(S.tab==='td')renderTodos();})
+      .catch(function(e){TD.loading=false;TD.err=e.message;if(S.tab==='td')renderTodos();});
+  }
+  function renderTodos(){
+    var d=S.sel,items=TD.byDate[d],h='<div class="h">きょうやること</div>';
+    if(!items){
+      h+='<div class="msg">'+(TD.loading||!TD.err?'読み込み中…':'取得できませんでした: '+esc(TD.err))+'</div>';
+      $('main').innerHTML=h;
+      if(!TD.loading&&!TD.err&&(S.idToken||DEV))loadTodos();
+      return;
+    }
+    var left=items.filter(function(t){return !t.done;}).length;
+    h+='<div class="note">'+(left?'あと '+left+' 件':'ぜんぶ終わり！')+'（番号の順にやる）</div>';
+    items.forEach(function(t,i){
+      var n=t.daily?'毎日':(t.seq||i);
+      h+='<div class="task td'+(t.done?' done':'')+'" style="height:auto;padding:6px 8px;cursor:default">'
+        +'<button type="button" class="box" data-td="'+esc(t.id)+'" aria-label="完了にする" style="padding:0">'+(t.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>':'')+'</button>'
+        +'<span class="tag">'+esc(n)+'</span>'
+        +'<span class="kt">'+esc(t.title)+(t.auto?' <small style="color:#1C6436">（自動で完了）</small>':'')+'</span>'
+        +(t.url?'<a class="tag" style="background:#06C755;color:#fff;border-color:#06C755;padding:4px 8px;font-size:12px;text-decoration:none" href="'+esc(t.url)+'" target="_blank" rel="noopener">開く</a>':'')
+        +'</div>';
+    });
+    $('main').innerHTML=h;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-td]'),function(b){
+      b.onclick=function(){
+        var id=b.getAttribute('data-td'),t=items.filter(function(x){return x.id===id;})[0];if(!t)return;
+        t.done=!t.done;renderTodos();
+        api('api/todo_toggle',{id:id,done:t.done}).catch(function(e){t.done=!t.done;renderTodos();toast('保存できませんでした: '+e.message);});
+      };
+    });
+  }
+
   // ---- Dashboard（Sony Home と同じ全ページ。REGALIA の外出先ダイニングTV LIFF を開く）----
   // 正本は Sony_HomeTerminal。読み上げ・自動巡回なし、1ページずつ・左右スワイプでページ移動、開始は今日のHL、横画面
   var DASHBOARD_URL='https://liff.line.me/2009694691-kbVAb4DC/home-terminal.html';
@@ -820,12 +859,12 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
       go(addDays(S.sel,dx<0?1:-1));
     },{passive:true});
   })();
-  function render(){if(S.tab==='sc')renderSchedule();else if(S.tab==='tt')renderTimetable();else if(S.tab==='fam')renderFamily();else if(S.tab==='db')renderDashboard();else renderCheck();}
+  function render(){if(S.tab==='td')renderTodos();else if(S.tab==='sc')renderSchedule();else if(S.tab==='tt')renderTimetable();else if(S.tab==='fam')renderFamily();else if(S.tab==='db')renderDashboard();else renderCheck();}
 
   $('prev').onclick=function(){go(addDays(S.sel,S.tab==='tt'?-7:-1));};
   $('next').onclick=function(){go(addDays(S.sel,S.tab==='tt'?7:1));};
   $('todayBtn').onclick=function(){if(S.base)go(S.base);};
-  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){S.tab=b.getAttribute('data-tab');renderHeader();render();if(S.tab==='ck')loadState();if(S.tab==='db')openDashboard();};});
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){S.tab=b.getAttribute('data-tab');renderHeader();render();if(S.tab==='td')loadTodos();if(S.tab==='ck')loadState();if(S.tab==='db')openDashboard();};});
 
   // ---- 起動 ----
   // 速さのため（2026-10-06）:
@@ -852,8 +891,9 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
     if(started)return;started=true;
     S.base=jstToday();S.sel=S.base;
     // 下校後（14時以降）の授業日は帰宅チェックから開く
-    S.tab=(jstHour()>=14&&!isOff(S.base))?'ck':'tt';
-    var q=new URLSearchParams(location.search).get('tab');if(q==='ck'||q==='tt')S.tab=q;
+    // 起動時は「きょう」（きょうやることリスト）から開く（2026-12-21）
+    S.tab='td';
+    var q=new URLSearchParams(location.search).get('tab');if(q==='ck'||q==='tt'||q==='td'||q==='sc')S.tab=q;
     renderHeader();render();
   }
   function showFatal(msg){
@@ -953,6 +993,7 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
       if(!started)startUi();
       else{renderHeader();render();}
       if(S.tab==='ck'&&S.sel!==today)loadState();
+      if(S.tab==='td')loadTodos();
       clog('boot_done','total '+(Date.now()-T0)+'ms school '+(sc.school?'sent':'cached'));
       setTimeout(function(){loadRegalia(regOffset(S.sel));},300);
     }catch(e){
