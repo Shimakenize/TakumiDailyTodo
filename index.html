@@ -196,7 +196,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.12.3';
+  var UI_BUILD='0.12.4';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -613,6 +613,54 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
     return true;
   }
   function release(){TD.busy=false;var m=$('main');if(m)m.classList.remove('busy');}
+  // ---- スワイプで日の移動（2026-12-22）: やることの行を右へ→次の日へ、左へ→前の日へ。縦スクロールは邪魔しない ----
+  (function(){
+    var sx=0,sy=0,row=null,track=false;
+    var m=document.getElementById('main');
+    m.addEventListener('touchstart',function(e){
+      row=null;track=false;
+      var tg=e.target;if(!tg||!tg.closest)return;
+      if(tg.closest('button,a,input,textarea,select'))return;
+      var r=tg.closest('.task.td');if(!r||!r.querySelector('[data-mv]'))return;
+      var p=e.touches[0];
+      if(p.clientX<28)return;   // 画面の左端は iOS の「戻る」ジェスチャと衝突するので無視
+      sx=p.clientX;sy=p.clientY;row=r;track=true;
+    },{passive:true});
+    m.addEventListener('touchmove',function(e){
+      if(!track||!row)return;
+      var p=e.touches[0],dx=p.clientX-sx,dy=p.clientY-sy;
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*2)row.style.transform='translateX('+Math.max(-40,Math.min(40,dx/3))+'px)';
+    },{passive:true});
+    m.addEventListener('touchend',function(e){
+      if(!track||!row)return;
+      var r=row;row=null;track=false;r.style.transform='';
+      var p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
+      if(Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2.5)return;
+      var b=r.querySelector('[data-mv="'+(dx>0?'1':'-1')+'"]');
+      if(b&&!b.disabled)b.click();
+    },{passive:true});
+  })();
+  // ---- お知らせ（2026-12-22）: 新機能を足したら NEWS の先頭に版数つきで追記する。端末ごとに「見た版」を覚え、新しい分だけ初回に1回出す ----
+  var NEWS=[
+    {ver:'0.12.4',items:[
+      'やることを「前の日へ／次の日へ」動かせます。ボタンのほか、行を右へスワイプで次の日、左へスワイプで前の日へ。',
+      '「はじめる」「一時停止」「おわり」で、やることにかかった時間をはかれます。',
+      '「自分で追加」から、英語の宿題などを足せます。',
+      'はかった時間のぶんだけ、YouTube・LINE・PCゲーム・他の時間を「申請」できます（承認されたら使えます）。',
+      'ボタンを2回押してもまちがえないようにしました。']}
+  ];
+  function verNum(v){var p=String(v||'0').split('.');return (+p[0]||0)*1e6+(+p[1]||0)*1e3+(+p[2]||0);}
+  function showNews(){
+    var seen='';try{seen=localStorage.getItem('tdt_news_seen')||'';}catch(e){}
+    var fresh=NEWS.filter(function(n){return verNum(n.ver)>verNum(seen);});
+    if(!fresh.length||document.getElementById('newsBox'))return;
+    var latest=NEWS.reduce(function(a,n){return verNum(n.ver)>verNum(a)?n.ver:a;},'0');
+    var h='<div id="newsBox" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:18px;max-height:80vh;overflow:auto"><div style="font-size:17px;font-weight:900;margin-bottom:8px">あたらしくなったこと</div>';
+    fresh.forEach(function(n){n.items.forEach(function(x){h+='<div style="font-size:14px;line-height:1.6;margin:6px 0">・'+esc(x)+'</div>';});});
+    h+='<button type="button" id="newsClose" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#1F8A70;color:#fff;font-size:16px;font-weight:700">わかった</button></div></div>';
+    var d=document.createElement('div');d.innerHTML=h;document.body.appendChild(d.firstChild);
+    $('newsClose').onclick=function(){this.disabled=true;try{localStorage.setItem('tdt_news_seen',latest);}catch(e){}var b=$('newsBox');if(b&&b.parentNode)b.parentNode.removeChild(b);};
+  }
   var ENT_KINDS=['YouTube','LINE','PCゲーム','他'];
   function fmtClock(ms){var m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+(s<10?'0':'')+s;}
   function tdApply(r){TD.byDate[r.date]=r.items;TD.time=r.time;TD.reqs=r.requests;}
@@ -625,7 +673,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
       return;
     }
     var left=items.filter(function(t){return !t.done;}).length;
-    h+='<div class="note">'+(left?'あと '+left+' 件':'ぜんぶ終わり！')+'（「はじめる」→「おわり」で時間をはかる。途中は「一時停止」）</div>';
+    h+='<div class="note">'+(left?'あと '+left+' 件':'ぜんぶ終わり！')+'（「はじめる」→「おわり」で時間をはかる。途中は「一時停止」。行を右へスワイプで次の日、左で前の日へ）</div>';
     items.forEach(function(t,i){
       var n=t.daily?'毎日':(t.own?'じぶん':(t.seq||i));
       var run=t.running_since>0;
@@ -1095,6 +1143,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
       else{renderHeader();render();}
       if(S.tab==='ck'&&S.sel!==today)loadState();
       if(S.tab==='td')loadTodos();
+      setTimeout(showNews,400);
       clog('boot_done','total '+(Date.now()-T0)+'ms school '+(sc.school?'sent':'cached'));
       setTimeout(function(){loadRegalia(regOffset(S.sel));},300);
     }catch(e){
