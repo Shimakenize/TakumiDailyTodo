@@ -188,7 +188,7 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.10.1';
+  var UI_BUILD='0.10.2';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -599,7 +599,7 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
       return;
     }
     var left=items.filter(function(t){return !t.done;}).length;
-    h+='<div class="note">'+(left?'あと '+left+' 件':'ぜんぶ終わり！')+'（「はじめる」→「おわり」で時間をはかる）</div>';
+    h+='<div class="note">'+(left?'あと '+left+' 件':'ぜんぶ終わり！')+'（「はじめる」→「おわり」で時間をはかる。途中は「一時停止」）</div>';
     items.forEach(function(t,i){
       var n=t.daily?'毎日':(t.own?'じぶん':(t.seq||i));
       var run=t.running_since>0;
@@ -610,8 +610,11 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
         +(t.url?'<a class="tag" style="background:#06C755;color:#fff;border-color:#06C755;padding:4px 8px;font-size:12px;text-decoration:none" href="'+esc(t.url)+'" target="_blank" rel="noopener">開く</a>':'')
         +(t.own?'<button type="button" class="tag" data-del="'+esc(t.id)+'" style="padding:4px 8px;font-size:12px;background:#fff">消す</button>':'')
         +'<div style="width:100%;display:flex;align-items:center;gap:8px;padding-left:34px;font-size:12px;color:#44505C">'
-        +(run?'<b style="color:#B25A00;font-size:14px" data-run="'+t.running_since+'">⏱ '+fmtClock(Date.now()-t.running_since)+'</b><button type="button" class="tag" data-tm="stop" data-id="'+esc(t.id)+'" style="padding:5px 12px;font-size:13px;background:#B25A00;color:#fff;border-color:#B25A00">おわり</button>'
-          :(t.done?'':'<button type="button" class="tag" data-tm="start" data-id="'+esc(t.id)+'" style="padding:5px 12px;font-size:13px;background:#1F8A70;color:#fff;border-color:#1F8A70">はじめる</button>'))
+        +(run?'<b style="color:#B25A00;font-size:14px" data-run="'+t.running_since+'">⏱ '+fmtClock(Date.now()-t.running_since)+'</b>'
+            +'<button type="button" class="tag" data-tm="stop" data-id="'+esc(t.id)+'" style="padding:5px 12px;font-size:13px;background:#fff;color:#B25A00;border-color:#B25A00">一時停止</button>'
+            +'<button type="button" class="tag" data-fin="'+esc(t.id)+'" style="padding:5px 12px;font-size:13px;background:#B25A00;color:#fff;border-color:#B25A00">おわり</button>'
+          :(t.done?'':'<button type="button" class="tag" data-tm="start" data-id="'+esc(t.id)+'" style="padding:5px 12px;font-size:13px;background:#1F8A70;color:#fff;border-color:#1F8A70">'+(t.minutes?'再開':'はじめる')+'</button>'
+            +(t.minutes?'<span style="color:#B25A00;font-weight:700">一時停止中</span>':'')))
         +(t.minutes?'<span>記録 '+t.minutes+' 分</span>':'')
         +'</div></div>';
     });
@@ -640,6 +643,13 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
     function act(path,body,okmsg){return api(path,body).then(function(r){tdApply(r);renderTodos();if(okmsg)toast(okmsg);}).catch(function(e){toast('できませんでした: '+e.message);});}
     Array.prototype.forEach.call(document.querySelectorAll('[data-tm]'),function(b){
       b.onclick=function(){b.disabled=true;act('api/todo_timer',{id:b.getAttribute('data-id'),date:d,action:b.getAttribute('data-tm')});};
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fin]'),function(b){
+      b.onclick=function(){
+        var id=b.getAttribute('data-fin'),t=items.filter(function(x){return x.id===id;})[0];if(!t)return;
+        b.disabled=true;t.done=true;t.running_since=0;
+        api('api/todo_toggle',{id:id,done:true,date:d}).then(function(){loadTodos();}).catch(function(e){t.done=false;renderTodos();toast('保存できませんでした: '+e.message);});
+      };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(b){
       b.onclick=function(){act('api/todo_own_del',{id:b.getAttribute('data-del'),date:d});};
