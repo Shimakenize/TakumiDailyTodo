@@ -188,7 +188,7 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.10.2';
+  var UI_BUILD='0.11.0';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -623,14 +623,19 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
       +'<button type="button" id="ownAdd" class="tag" style="padding:8px 14px;font-size:14px;background:#1F8A70;color:#fff;border-color:#1F8A70">追加</button></div>';
     var T=TD.time||{earned:0,used:0,left:0};
     h+='<div class="h">娯楽時間の申請</div>'
-      +'<div class="card"><div style="font-size:13px">記録した時間 <b>'+T.earned+'分</b> − 申請ずみ <b>'+T.used+'分</b> ＝ 使える時間 <b style="font-size:18px;color:#1C6436">'+T.left+'分</b></div>'
+      +'<div class="card"><div style="font-size:13px">記録した時間 <b>'+T.earned+'分</b> − 承認ずみ <b>'+T.used+'分</b>'+(T.pending?' − 申請中 <b>'+T.pending+'分</b>':'')+' ＝ 使える時間 <b style="font-size:18px;color:#1C6436">'+T.left+'分</b></div>'
       +'<div style="display:flex;gap:6px;flex-wrap:wrap" id="entKinds">'
       +ENT_KINDS.map(function(k){return '<button type="button" class="tag" data-kind="'+k+'" style="padding:8px 12px;font-size:14px;background:'+(TD.kind===k?'#1F8A70;color:#fff;border-color:#1F8A70':'#fff')+'">'+k+'</button>';}).join('')+'</div>'
       +(TD.kind==='他'?'<input id="entMemo" maxlength="100" placeholder="なにに使う？（必須）" value="'+esc(TD.memo||'')+'" style="font-size:15px;padding:8px;border:1px solid #CBD3DA;border-radius:8px">':'')
       +'<div style="display:flex;gap:6px;align-items:center"><input id="entMin" type="number" min="1" max="180" inputmode="numeric" placeholder="分" value="'+esc(TD.min||'')+'" style="width:90px;font-size:16px;padding:8px;border:1px solid #CBD3DA;border-radius:8px"><span>分</span>'
       +[10,15,30].map(function(m){return '<button type="button" class="tag" data-pm="'+m+'" style="padding:6px 10px;font-size:13px;background:#fff">'+m+'</button>';}).join('')
       +'<button type="button" id="entSend" class="tag" style="margin-left:auto;padding:8px 14px;font-size:14px;background:#B25A00;color:#fff;border-color:#B25A00">申請する</button></div>'
-      +((TD.reqs&&TD.reqs.length)?'<div class="note">'+TD.reqs.slice(0,5).map(function(q){var dt=new Date(q.at);return (dt.getMonth()+1)+'/'+dt.getDate()+' '+esc(q.kind)+(q.memo?'（'+esc(q.memo)+'）':'')+' '+q.minutes+'分';}).join('<br>')+'</div>':'')
+      +((TD.reqs&&TD.reqs.length)?'<div class="h" style="margin-top:4px">申請一覧</div>'+TD.reqs.slice(0,8).map(function(q){
+        var dt=new Date(q.at),st=q.status==='pending'?['申請中','#B25A00','#FFF4E5']:q.status==='rejected'?['却下','#B42318','#FEF0EF']:['承認済み','#1C6436','#E8F6EE'];
+        return '<div style="display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap"><span class="tag" style="color:'+st[1]+';background:'+st[2]+';border-color:'+st[1]+';font-weight:900">'+st[0]+'</span>'
+          +'<span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+esc(q.kind)+(q.memo?'（'+esc(q.memo)+'）':'')+' '+q.minutes+'分</span>'
+          +((S.role==='owner'&&q.status==='pending')?'<button type="button" class="tag" data-dec="approved" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#1F8A70;color:#fff;border-color:#1F8A70">承認</button><button type="button" class="tag" data-dec="rejected" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#fff;color:#B42318;border-color:#B42318">却下</button>':'')
+          +'</div>';}).join(''):'')
       +'</div>';
     $('main').innerHTML=h;
     Array.prototype.forEach.call(document.querySelectorAll('[data-td]'),function(b){
@@ -659,13 +664,16 @@ main{padding:8px 8px 24px;display:flex;flex-direction:column;gap:4px}
       b.onclick=function(){TD.min=$('entMin').value;if($('entMemo'))TD.memo=$('entMemo').value;TD.kind=b.getAttribute('data-kind');renderTodos();};
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-pm]'),function(b){b.onclick=function(){$('entMin').value=b.getAttribute('data-pm');};});
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dec]'),function(b){
+      b.onclick=function(){b.disabled=true;act('api/ent_decide',{id:b.getAttribute('data-rid'),decision:b.getAttribute('data-dec'),date:d},b.getAttribute('data-dec')==='approved'?'承認しました':'却下しました');};
+    });
     $('entSend').onclick=function(){
       var mins=Number($('entMin').value),memo=$('entMemo')?$('entMemo').value:'';
       if(!TD.kind){toast('種類をえらんでください');return;}
       if(!(mins>=1)){toast('分を入力してください');return;}
       if(TD.kind==='他'&&!memo.trim()){toast('内容を入力してください');return;}
       $('entSend').disabled=true;
-      api('api/ent_request',{kind:TD.kind,minutes:mins,memo:memo,date:d}).then(function(r){tdApply(r);TD.kind='';TD.min='';TD.memo='';renderTodos();toast('申請しました');})
+      api('api/ent_request',{kind:TD.kind,minutes:mins,memo:memo,date:d}).then(function(r){tdApply(r);TD.kind='';TD.min='';TD.memo='';renderTodos();toast('申請しました（承認待ち）');})
         .catch(function(e){$('entSend').disabled=false;toast('申請できませんでした: '+e.message);});
     };
   }
