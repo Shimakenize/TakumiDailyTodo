@@ -100,6 +100,11 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 .td .clk{color:#B25A00;font-size:14px}
 .td .st{color:#B25A00;font-weight:700}
 .td .r3{display:grid;grid-template-columns:1fr 1fr 84px;gap:8px;min-height:34px}
+.task.td.carried{background:#E4E7EB;border-color:#B8C0C8}
+.task.td.carried>.r1 .kt,.task.td.carried>.r2,.task.td.carried>.r3{opacity:.45}
+.task.td.carried .box{opacity:.45}
+.task.td.carried button,.task.td.carried a{pointer-events:none}
+.td .tag.carryb{display:block;margin:0 0 4px;padding:3px 8px;font-size:13px;font-weight:900;background:#44505C;color:#fff;border-color:#44505C;opacity:1}
 .td .fx{height:34px;font-size:12px;background:#fff;color:#1F5FAF;border-color:#1F5FAF}
 .td .tag.from{display:inline-block;margin-right:4px;padding:1px 5px;font-size:11px;vertical-align:1px;background:#FFF4E5;color:#B25A00;border-color:#B25A00}
 .td .mv{height:34px;font-size:12px;background:#fff;color:#44505C}
@@ -213,7 +218,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.13.1';
+  var UI_BUILD='0.13.2';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -707,10 +712,10 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
           +(t.minutes?'<span class="st">一時停止中</span>':'');
       }
       if(t.minutes)tmB+='<span class="rec">記録 '+t.minutes+' 分</span>';
-      h+='<div class="task td'+(t.done?' done':'')+'">'
+      h+='<div class="task td'+(t.done?' done':'')+(t.carried_to?' carried':'')+'">'
         +'<div class="r1"><button type="button" class="box" data-td="'+esc(t.id)+'" aria-label="完了にする" style="padding:0">'+(t.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>':'')+'</button>'
         +'<span class="tag nm">'+esc(n)+'</span>'
-        +'<span class="kt">'+(t.from?'<span class="tag from">'+(t.from===addDays(jstToday(),-1)?'前日から':esc(md(t.from))+'から')+'</span>':'')+(t.carried_to?'<span class="tag from" style="background:#EEF0F3;color:#6B7682;border-color:#9AA5B1">きょうへ持ち越し済み</span>':'')+esc(t.title)+(t.auto?' <small style="color:#1C6436">（自動で完了）</small>':'')+'</span>'
+        +'<span class="kt">'+(t.from?'<span class="tag from">'+(t.from===addDays(jstToday(),-1)?'前日から':esc(md(t.from))+'から')+'</span>':'')+(t.carried_to?'<span class="tag carryb">➡ きょうへ持ち越し済み（きょうの画面で操作）</span>':'')+esc(t.title)+(t.auto?' <small style="color:#1C6436">（自動で完了）</small>':'')+'</span>'
         +(t.own?'<button type="button" class="tag" data-del="'+esc(t.id)+'" style="padding:4px 8px;font-size:12px;background:#fff">消す</button>':'')+'</div>'
         +'<div class="r2"><span class="s1">'+(t.url?'<a class="tag open" href="'+esc(extUrl(t.url))+'" data-ext="1" target="_blank" rel="noopener">開く</a>':'')+'</span><span class="s2">'+tmB+'</span></div>'
         +'<div class="r3">'
@@ -739,6 +744,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
           +'</div>';}).join(''):'')
       +'</div>';
     $('main').innerHTML=h;
+    Array.prototype.forEach.call(document.querySelectorAll('.task.carried button'),function(b){b.disabled=true;});
     Array.prototype.forEach.call(document.querySelectorAll('[data-td]'),function(b){
       b.onclick=function(){
         var id=b.getAttribute('data-td'),t=items.filter(function(x){return x.id===id;})[0];if(!t)return;
