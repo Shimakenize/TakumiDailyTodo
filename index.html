@@ -220,7 +220,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.16.0';
+  var UI_BUILD='0.16.1';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -666,8 +666,8 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
   })();
   // ---- お知らせ（2026-12-22）: 新機能を足したら NEWS の先頭に版数つきで追記する。端末ごとに「見た版」を覚え、新しい分だけ初回に1回出す ----
   var NEWS=[
-    {ver:'0.16.0',items:[
-      'やることの下に「時間があるなら進める事」が増えました。やることの件数には入りません。できるなら進めてOK（理科・社会。上から順番に進めます）。']},
+    {ver:'0.16.1',items:[
+      'やることの下に「時間があるなら進める事」が増えました。やった分は完了に数えますが、やらなくても未完了にはなりません。できるなら進めてOK（理科・社会。上から順番に進めます）。']},
     {ver:'0.13.0',items:[
       '前の日に終わらなかったやることは、つぎの日（きょう）に自動で移ります。「前日から」「12/22から」と出ます。',
       '「はじめる」「一時停止」「おわり」をおし忘れたときは、右下の「時間修正」で記録時間（分）を直せます。']},
@@ -736,7 +736,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
     regItems.forEach(function(t,i){h+=rowH(t,i);});
     if(optItems.length){
       var od=optItems.filter(function(t){return t.done;}).length;
-      h+='<div class="h">時間があるなら進める事（'+od+'/'+optItems.length+'）</div><div class="note">やることの件数には入りません。できるなら・やりたいなら進めてOK。理科・社会それぞれ、上から順番に進めます。</div>';
+      h+='<div class="h">時間があるなら進める事（'+od+'/'+optItems.length+'）</div><div class="note">やったぶんは「できた」に数えます。やらなくても未完了にはなりません。できるなら・やりたいなら進めてOK。理科・社会それぞれ、上から順番に進めます。</div>';
       var grp='';
       optItems.forEach(function(t,i){
         if(t.group!==grp){grp=t.group;h+='<div class="note" style="font-weight:900;margin-top:6px">'+esc(grp)+'</div>';}
