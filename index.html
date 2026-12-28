@@ -220,7 +220,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.16.2';
+  var UI_BUILD='0.16.3';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -666,6 +666,8 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
   })();
   // ---- お知らせ（2026-12-22）: 新機能を足したら NEWS の先頭に版数つきで追記する。端末ごとに「見た版」を覚え、新しい分だけ初回に1回出す ----
   var NEWS=[
+    {ver:'0.16.3',items:[
+      '「時間があるなら進める事」は、タップで開け閉めできます（はじめは閉じています）。娯楽時間の申請は、申請中が上、承認ずみは「承認済み」の中にまとまります。']},
     {ver:'0.16.1',items:[
       'やることの下に「時間があるなら進める事」が増えました。やった分は完了に数えますが、やらなくても未完了にはなりません。できるなら進めてOK（理科・社会。上から順番に進めます）。']},
     {ver:'0.13.0',items:[
@@ -693,6 +695,26 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
   var ENT_KINDS=['YouTube','LINE','PCゲーム','他'];
   function fmtClock(ms){var m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+(s<10?'0':'')+s;}
   function tdApply(r){TD.byDate[r.date]=r.items;TD.time=r.time;TD.reqs=r.requests;}
+  // 申請一覧: 申請中（承認待ち）は上にそのまま、承認済み・却下は「承認済み」のアコーディオン（既定は閉じる）にまとめる（2026-12-28 島田さん）
+  function reqRowHtml(q){
+    var dt=new Date(q.at),st=q.status==='pending'?['申請中','#B25A00','#FFF4E5']:q.status==='rejected'?['却下','#B42318','#FEF0EF']:['承認済み','#1C6436','#E8F6EE'];
+    return '<div style="display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap"><span class="tag" style="color:'+st[1]+';background:'+st[2]+';border-color:'+st[1]+';font-weight:900">'+st[0]+'</span>'
+      +'<span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+esc(q.kind)+(q.memo?'（'+esc(q.memo)+'）':'')+' '+q.minutes+'分</span>'
+      +((S.role==='owner'&&q.status==='pending')?'<button type="button" class="tag" data-dec="approved" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#1F8A70;color:#fff;border-color:#1F8A70">承認</button><button type="button" class="tag" data-dec="rejected" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#fff;color:#B42318;border-color:#B42318">却下</button>':'')
+      +'</div>';
+  }
+  function reqHtml(){
+    var rs=TD.reqs||[];if(!rs.length)return '';
+    var pend=rs.filter(function(q){return q.status==='pending';}),fin=rs.filter(function(q){return q.status!=='pending';});
+    var h='';
+    if(pend.length)h+='<div class="h" style="margin-top:4px">申請中</div>'+pend.map(reqRowHtml).join('');
+    if(fin.length){
+      var op=!!TD.reqOpen;
+      h+='<button type="button" id="reqToggle" aria-expanded="'+op+'" style="display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #CBD3DA;border-radius:10px;background:#fff;font-size:14px;font-weight:900;text-align:left"><span style="flex:1">承認済み（'+fin.length+'）</span><span aria-hidden="true">'+(op?'▲':'▼')+'</span></button>';
+      if(op)h+=fin.map(reqRowHtml).join('');
+    }
+    return h;
+  }
   function renderTodos(){
     var d=S.sel,items=TD.byDate[d],h='<div class="h">きょうやること</div>';
     if(!items){
@@ -735,13 +757,18 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
     }
     regItems.forEach(function(t,i){h+=rowH(t,i);});
     if(optItems.length){
-      var od=optItems.filter(function(t){return t.done;}).length;
-      h+='<div class="h">時間があるなら進める事（'+od+'/'+optItems.length+'）</div><div class="note">やったぶんは「できた」に数えます。やらなくても未完了にはなりません。できるなら・やりたいなら進めてOK。理科・社会それぞれ、上から順番に進めます。</div>';
-      var grp='';
-      optItems.forEach(function(t,i){
-        if(t.group!==grp){grp=t.group;h+='<div class="note" style="font-weight:900;margin-top:6px">'+esc(grp)+'</div>';}
-        h+=rowH(t,i);
-      });
+      var od=optItems.filter(function(t){return t.done;}).length,op=!!TD.optOpen;
+      // アコーディオン（既定は閉じる。2026-12-28 島田さん）。開閉は端末の画面の中だけで覚える
+      h+='<button type="button" id="optToggle" aria-expanded="'+op+'" style="display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:12px 14px;border:1px solid #CBD3DA;border-radius:10px;background:#fff;font-size:15px;font-weight:900;text-align:left">'
+        +'<span style="flex:1">時間があるなら進める事（'+od+'/'+optItems.length+'）<small style="font-weight:400;color:#6B7682"> やらなくてOK</small></span><span aria-hidden="true">'+(op?'▲':'▼')+'</span></button>';
+      if(op){
+        h+='<div class="note">やったぶんは「できた」に数えます。やらなくても未完了にはなりません。できるなら・やりたいなら進めてOK。理科・社会それぞれ、上から順番に進めます。</div>';
+        var grp='';
+        optItems.forEach(function(t,i){
+          if(t.group!==grp){grp=t.group;h+='<div class="note" style="font-weight:900;margin-top:6px">'+esc(grp)+'</div>';}
+          h+=rowH(t,i);
+        });
+      }
     }
     h+='<div class="h">じぶんで追加（英語の宿題など）</div>'
       +'<div style="display:flex;gap:6px"><input id="ownTitle" maxlength="60" placeholder="例: 英語の宿題" style="flex:1;min-width:0;font-size:15px;padding:8px;border:1px solid #CBD3DA;border-radius:8px">'
@@ -755,12 +782,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
       +'<div style="display:flex;gap:6px;align-items:center"><input id="entMin" type="number" min="1" max="180" inputmode="numeric" placeholder="分" value="'+esc(TD.min||'')+'" style="width:90px;font-size:16px;padding:8px;border:1px solid #CBD3DA;border-radius:8px"><span>分</span>'
       +[10,15,30].map(function(m){return '<button type="button" class="tag" data-pm="'+m+'" style="padding:6px 10px;font-size:13px;background:#fff">'+m+'</button>';}).join('')
       +'<button type="button" id="entSend" class="tag" style="margin-left:auto;padding:8px 14px;font-size:14px;background:#B25A00;color:#fff;border-color:#B25A00">申請する</button></div>'
-      +((TD.reqs&&TD.reqs.length)?'<div class="h" style="margin-top:4px">申請一覧</div>'+TD.reqs.slice(0,8).map(function(q){
-        var dt=new Date(q.at),st=q.status==='pending'?['申請中','#B25A00','#FFF4E5']:q.status==='rejected'?['却下','#B42318','#FEF0EF']:['承認済み','#1C6436','#E8F6EE'];
-        return '<div style="display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap"><span class="tag" style="color:'+st[1]+';background:'+st[2]+';border-color:'+st[1]+';font-weight:900">'+st[0]+'</span>'
-          +'<span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+esc(q.kind)+(q.memo?'（'+esc(q.memo)+'）':'')+' '+q.minutes+'分</span>'
-          +((S.role==='owner'&&q.status==='pending')?'<button type="button" class="tag" data-dec="approved" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#1F8A70;color:#fff;border-color:#1F8A70">承認</button><button type="button" class="tag" data-dec="rejected" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#fff;color:#B42318;border-color:#B42318">却下</button>':'')
-          +'</div>';}).join(''):'')
+      +reqHtml()
       +'</div>';
     $('main').innerHTML=h;
     Array.prototype.forEach.call(document.querySelectorAll('.task.carried button'),function(b){b.disabled=true;});
@@ -803,6 +825,8 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
     Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(b){
       b.onclick=function(){if(!press(b,'処理中'))return;act('api/todo_own_del',{id:b.getAttribute('data-del'),date:d});};
     });
+    if($('reqToggle'))$('reqToggle').onclick=function(){TD.reqOpen=!TD.reqOpen;renderTodos();};
+    if($('optToggle'))$('optToggle').onclick=function(){TD.optOpen=!TD.optOpen;renderTodos();};
     $('ownAdd').onclick=function(){var v=$('ownTitle').value.trim();if(!v)return;if(!press($('ownAdd'),'追加中'))return;act('api/todo_own_add',{date:d,title:v});};
     Array.prototype.forEach.call(document.querySelectorAll('[data-kind]'),function(b){
       b.onclick=function(){TD.min=$('entMin').value;if($('entMemo'))TD.memo=$('entMemo').value;TD.kind=b.getAttribute('data-kind');renderTodos();};
