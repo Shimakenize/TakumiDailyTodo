@@ -224,7 +224,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.18.0';
+  var UI_BUILD='0.18.1';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -777,7 +777,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
         +'<span class="tag nm">'+esc(n)+'</span>'
         +'<span class="kt">'+(t.from?'<span class="tag from">'+(t.from===addDays(jstToday(),-1)?'前日から':esc(md(t.from))+'から')+'</span>':'')+(t.locked?'<span class="tag carryb">🔒 前の項目が先</span>':'')+(t.carried_to?'<span class="tag carryb">➡ きょうへ持ち越し済み（きょうの画面で操作）</span>':'')+esc(t.title)+(t.auto?' <small style="color:#1C6436">（自動で完了）</small>':'')+'</span>'
         +(t.own?'<button type="button" class="tag" data-del="'+esc(t.id)+'" style="padding:4px 8px;font-size:12px;background:#fff">消す</button>':'')+'</div>'
-        +((t.redo&&!t.done)?'<div class="redo" style="margin:4px 0;padding:6px 10px;border-radius:8px;background:#FFF4E0;color:#8A4B00;font-size:13px;font-weight:700">🔁 '+esc(t.redo_msg||'もう一度やろう')+'</div>':'')
+        +((t.redo&&!t.done)?'<div class="redo" style="margin:4px 0;padding:6px 10px;border-radius:8px;background:#FFF4E0;color:#8A4B00;font-size:13px;font-weight:700">📺 '+esc(t.redo_msg||'もう一度やろう')+'</div>':'')
         +'<div class="r2"><span class="s1">'+(t.url?'<a class="tag open" href="'+esc(extUrl(t.url))+'" data-ext="1" target="_blank" rel="noopener">開く</a>':'')+'</span><span class="s2">'+tmB+'</span></div>'
         +(t.done?'':'<div class="r3">'
         +((!t.daily&&!t.optional&&!t.from&&!t.carried_to)?'<button type="button" class="tag mv" data-mv="-1" data-id="'+esc(t.id)+'">← 前の日へ</button>':'<span></span>')
