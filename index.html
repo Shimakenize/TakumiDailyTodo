@@ -283,7 +283,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.19.1';
+  var UI_BUILD='0.19.2';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"保健":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"技家":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -676,10 +676,11 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   // ---- きょうやることリスト（2026-12-21）----
   // 単語帳は毎日。ほかは管理者が依頼した内容（GAS の ADMIN_TODOS / todos シート）。タップで完了を切替。リンクはアプリを開く
   var TD={byDate:{},loading:false};
-  function loadTodos(){
+  // fresh=true（タブを開いた・起動したとき）だけ並びを作り直す（未完了が上、完了済みが下。2026-12-30）。操作の直後の読み込みでは並びを動かさない
+  function loadTodos(fresh){
     var d=S.sel;
     TD.loading=true;TD.err='';
-    api('api/todos',{date:d}).then(function(r){tdApply(r);TD.loading=false;if(S.tab==='td')renderTodos();})
+    api('api/todos',{date:d}).then(function(r){tdApply(r,fresh);TD.loading=false;if(S.tab==='td')renderTodos();})
       .catch(function(e){TD.loading=false;TD.err=e.message;if(S.tab==='td')renderTodos();});
   }
   // 外部サイト（学習アプリ等。Google ログインを使う）は LINE アプリ内ブラウザだとログインが進まないため、必ず Safari 等の外部ブラウザで開く（2026-12-22）
@@ -765,7 +766,24 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   }
   var ENT_KINDS=['YouTube','LINE','PCゲーム','他'];
   function fmtClock(ms){var m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+(s<10?'0':'')+s;}
-  function tdApply(r){TD.byDate[r.date]=r.items;TD.time=r.time;TD.reqs=r.requests;}
+  // やることの並び: 開いた直後（fresh）は「未完了が上・完了済みが下」（それぞれサーバーの順を保つ）。完了ボタンなど操作のあとは、押したカードが飛ばないよう前回の並びのまま（新しい項目だけ最後に足す）
+  function tdSortItems(items,prev,fresh){
+    var pos={};
+    if(!fresh&&prev)prev.forEach(function(id,i){pos[id]=i;});
+    var key=function(t,i){
+      if(fresh||pos[t.id]===undefined)return fresh?[(t.done&&!t.optional)?1:0,i]:[1e6,i];
+      return [0,pos[t.id]];
+    };
+    var a=items.map(function(t,i){return {t:t,k:key(t,i)};});
+    a.sort(function(x,y){return (x.k[0]-y.k[0])||(x.k[1]-y.k[1]);});
+    return a.map(function(o){return o.t;});
+  }
+  function tdApply(r,fresh){
+    TD.order=TD.order||{};
+    var items=tdSortItems(r.items||[],TD.order[r.date],fresh);
+    TD.order[r.date]=items.map(function(t){return t.id;});
+    TD.byDate[r.date]=items;TD.time=r.time;TD.reqs=r.requests;
+  }
   // 申請一覧: 申請中（承認待ち）は上にそのまま、承認済み・却下は「承認済み」のアコーディオン（既定は閉じる）にまとめる（2026-12-28 島田さん）
   function reqRowHtml(q){
     var dt=new Date(q.at),st=q.status==='pending'?['申請中','#B25A00','#FFF4E5']:q.status==='rejected'?['却下','#B42318','#FEF0EF']:['承認済み','#1C6436','#E8F6EE'];
@@ -1437,7 +1455,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   $('prev').onclick=function(){go(addDays(S.sel,S.tab==='tt'?-7:-1));};
   $('next').onclick=function(){go(addDays(S.sel,S.tab==='tt'?7:1));};
   $('todayBtn').onclick=function(){if(S.base)go(S.base);};
-  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){S.tab=b.getAttribute('data-tab');renderHeader();render();if(S.tab==='td')loadTodos();if(S.tab==='ck')loadState();if(S.tab==='db')openDashboard();};});
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){S.tab=b.getAttribute('data-tab');renderHeader();render();if(S.tab==='td')loadTodos(true);if(S.tab==='ck')loadState();if(S.tab==='db')openDashboard();};});
 
   // ---- 起動 ----
   // 速さのため（2026-10-06）:
@@ -1566,7 +1584,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
       if(!started)startUi();
       else{renderHeader();render();}
       if(S.tab==='ck'&&S.sel!==today)loadState();
-      if(S.tab==='td')loadTodos();
+      if(S.tab==='td')loadTodos(true);
       setTimeout(showNews,400);
       clog('boot_done','total '+(Date.now()-T0)+'ms school '+(sc.school?'sent':'cached'));
       setTimeout(function(){loadRegalia(regOffset(S.sel));},300);
