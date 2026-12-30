@@ -15,7 +15,7 @@ button{font-family:inherit;cursor:pointer}
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 header{background:var(--ink);color:#fff;padding:8px 10px 8px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;z-index:5}
 .toprow{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#B8C4CF;letter-spacing:.04em}
-.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#26323E;padding:3px;border-radius:9px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#26323E;padding:3px;border-radius:9px}
 .seg button{height:32px;border:0;border-radius:7px;font-size:12px;white-space:nowrap;padding:0 2px;letter-spacing:-.02em;font-weight:700;background:transparent;color:#B8C4CF}
 .seg button.on{background:#fff;color:var(--ink)}
 .daynav{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -265,7 +265,6 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
       <button type="button" data-tab="td">きょう</button>
       <button type="button" data-tab="tt">時間割</button>
       <button type="button" data-tab="sc">予定</button>
-      <button type="button" data-tab="ck">帰宅チェック</button>
       <button type="button" data-tab="db">Dashboard</button>
     </div>
     <div class="daynav">
@@ -284,7 +283,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.19.0';
+  var UI_BUILD='0.19.1';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"保健":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"技家":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -1433,7 +1432,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   function onOrient(){var cur=isLandscape();if(cur===_lastLand)return;_lastLand=cur;if(S.tab==='sc')renderSchedule();else syncLand();}
   window.addEventListener('resize',onOrient);
   window.addEventListener('orientationchange',function(){setTimeout(onOrient,120);});
-  function render(){syncLand();if(S.tab==='td')renderTodos();else if(S.tab==='sc')renderSchedule();else if(S.tab==='tt')renderTimetable();else if(S.tab==='fam')renderFamily();else if(S.tab==='db')renderDashboard();else renderCheck();}
+  function render(){syncLand();if(S.tab==='td')renderTodos();else if(S.tab==='sc')renderSchedule();else if(S.tab==='tt')renderTimetable();else if(S.tab==='fam')renderFamily();else if(S.tab==='db')renderDashboard();else renderTodos();}
 
   $('prev').onclick=function(){go(addDays(S.sel,S.tab==='tt'?-7:-1));};
   $('next').onclick=function(){go(addDays(S.sel,S.tab==='tt'?7:1));};
@@ -1467,7 +1466,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     // 下校後（14時以降）の授業日は帰宅チェックから開く
     // 起動時は「きょう」（きょうやることリスト）から開く（2026-12-21）
     S.tab='td';
-    var q=new URLSearchParams(location.search).get('tab');if(q==='ck'||q==='tt'||q==='td'||q==='sc')S.tab=q;
+    var q=new URLSearchParams(location.search).get('tab');if(q==='tt'||q==='td'||q==='sc')S.tab=q;
     renderHeader();render();
   }
   function showFatal(msg){
