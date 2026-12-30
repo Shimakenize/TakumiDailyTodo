@@ -239,7 +239,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.18.5';
+  var UI_BUILD='0.18.6';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"保健":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"技家":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -815,10 +815,12 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
           +'<button type="button" class="tag tb" data-tm="stop" data-id="'+esc(t.id)+'" style="background:#EEF2F6;color:#334155;border-color:#94A3B8">一時停止</button>'
           +'<button type="button" class="tag tb" data-fin="'+esc(t.id)+'" style="margin-left:auto;background:#1F8A70;color:#fff;border-color:#1F8A70">おわり</button>';
       }else if(!t.done){
-        tmB='<button type="button" class="tag tb" data-tm="start" data-id="'+esc(t.id)+'" style="background:#1F8A70;color:#fff;border-color:#1F8A70">'+(t.minutes?'再開':'はじめる')+'</button>'
-          +(t.minutes?'<span class="st">一時停止中</span>':'');
+        var paused=!!(t.minutes||t.elapsed_sec>0);
+        tmB='<button type="button" class="tag tb" data-tm="start" data-id="'+esc(t.id)+'" style="background:#1F8A70;color:#fff;border-color:#1F8A70">'+(paused?'再開':'はじめる')+'</button>'
+          +(paused?'<span class="st">一時停止中</span>':'');
       }
       if(t.minutes)tmB+='<span class="rec">記録 '+t.minutes+' 分</span>';
+      else if(t.elapsed_sec>0)tmB+='<span class="rec">記録 '+t.elapsed_sec+' 秒</span>';
       var resB=(t.done&&t.result&&t.result.total)?'<span class="tag res" title="テスト結果">'+(t.daily?'今日 ':'結果 ')+'<b>'+t.result.correct+'/'+t.result.total+'</b> 正解</span>':'';
       var fxB='<button type="button" class="tag fx" data-fx="'+esc(t.id)+'">時間修正</button>';
       if(t.done)tmB=resB+tmB+fxB.replace('class="tag fx"','class="tag fx fxi"');
