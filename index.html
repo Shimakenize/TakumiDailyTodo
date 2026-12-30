@@ -93,12 +93,17 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 .kt{font-size:13px;font-weight:700;flex-grow:1}
 .task.td{display:flex;flex-direction:column;align-items:stretch;gap:8px;height:auto;padding:10px;cursor:default}
 .td .r1{display:flex;align-items:flex-start;gap:8px}
-.td .r1 .box{margin-top:1px}
-.td .r1 .nm{margin-top:2px}
-.tkind{display:inline-flex;align-items:center;gap:3px;flex:none;margin-top:1px;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:900;line-height:1.3;color:#fff;white-space:nowrap}
+.td .r1 .box{margin-top:2px}
+.td .td-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.td .tbadges{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.td .tbadges .nm{margin-left:auto}
+.tbadge{display:inline-flex;align-items:center;flex:none;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:900;line-height:1.35;white-space:nowrap}
+.tbadge.tsubj{border:1px solid rgba(0,0,0,.08)}
+.tbadge.tunit{background:#EEF2F6;color:#1E293B;border:1px solid #CBD5E1}
+.tkind{display:inline-flex;align-items:center;gap:3px;flex:none;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:900;line-height:1.35;color:#fff;white-space:nowrap}
 .tkind.k-video{background:#1D5FD1}.tkind.k-quiz{background:#7A3FC9}.tkind.k-paper{background:#3D4852}.tkind.k-vocab{background:#C2185B}
 .task.td.k-video{border-left:5px solid #1D5FD1}.task.td.k-quiz{border-left:5px solid #7A3FC9}.task.td.k-paper{border-left:5px solid #3D4852}.task.td.k-vocab{border-left:5px solid #C2185B}
-.task.done .tkind{opacity:.55}
+.task.done .tkind,.task.done .tbadge{opacity:.55}
 .td .kt{flex:1;min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 .td .r2{display:grid;grid-template-columns:68px 1fr;gap:8px;align-items:start;min-height:36px}
 .td .s1{display:flex}
@@ -117,7 +122,7 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 .td .tag.from{display:inline-block;margin-right:4px;padding:1px 5px;font-size:11px;vertical-align:1px;background:#FFF4E5;color:#B25A00;border-color:#B25A00}
 .td .mv{height:34px;font-size:12px;background:#fff;color:#44505C}
 .task.td.done{background:#E6EAEF;border-left-color:#B8C0C8}
-.task.td.done .tkind{filter:grayscale(1);opacity:.55}
+.task.td.done .tkind,.task.td.done .tbadge{filter:grayscale(1);opacity:.55}
 .task.td.done .tag.open{background:#9AA5B1;border-color:#9AA5B1;color:#fff}
 .task.td.done .tag.res{background:#DCE2E7;color:#55636F;border-color:#B8C0C8}
 .task.td.done .tag.from{filter:grayscale(1);opacity:.65}
@@ -234,9 +239,9 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.18.3';
+  var UI_BUILD='0.18.4';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
-  var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
+  var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"保健":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"技家":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
   var S={role:'',users:null,tab:'tt',base:'',sel:'',school:null,overrides:{},daily:[],kinds:[],plans:{},state:null,form:null,editing:false,idToken:'',busy:false};
 
@@ -737,7 +742,44 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
     }
     return h;
   }
-  // やることの種類（動画/クイズ/紙テスト/単語帳）。サーバーは種類を持たないので、リンク先→題名の順に判定する。判定できないものは出さない（決めつけない）
+  // やることの科目・Unit・種別（動画/クイズ/紙テスト/単語帳）。リンク先→題名の順に判定し、判定できない項目は出さない
+  function todoSubject(t){
+    var u=String(t.url||''),ti=String(t.title||'');
+    if(/\/herewego1|[?&]subject=herewego|Simpleflashcard/i.test(u))return '英語';
+    if(/\/rika1|[?&]subject=rika/i.test(u))return '理科';
+    if(/\/shakai1|[?&]subject=shakai/i.test(u))return '社会';
+    if(/\/sugaku1|[?&]subject=sugaku/i.test(u))return '数学';
+    if(/\/kokugo1|[?&]subject=kokugo/i.test(u))return '国語';
+    if(/\/ongaku1|[?&]subject=ongaku/i.test(u))return '音楽';
+    if(/\/gika1|[?&]subject=gika/i.test(u))return '技家';
+    if(/\/hoken1|[?&]subject=hoken/i.test(u))return '保健';
+    if(/英検|英語/.test(ti))return '英語';
+    if(/理科|物理|化学|生物/.test(ti))return '理科';
+    if(/社会|地理|歴史/.test(ti))return '社会';
+    if(/数学/.test(ti))return '数学';
+    if(/国語/.test(ti))return '国語';
+    if(/音楽/.test(ti))return '音楽';
+    if(/技家|技術|家庭/.test(ti))return '技家';
+    if(/保健/.test(ti))return '保健';
+    return '';
+  }
+  function todoUnit(t){
+    var u=String(t.url||''),ti=String(t.title||''),m;
+    m=/((?:物理|化学|生物|地理|歴史)?\s*Unit\s*\d+(?:\s*[・･,]\s*(?:Unit\s*)?\d+)*)/i.exec(ti);
+    if(m)return m[1].replace(/\s+/g,'').replace(/unit/ig,'Unit');
+    m=/(Special(?:\s*\d+)?)/i.exec(ti);
+    if(m)return m[1].replace(/\s+/g,'');
+    m=/(英検[準]?[1-5]級)/.exec(ti);
+    if(m)return m[1];
+    m=/(?:phys)-?(\d+)/i.exec(u);if(m)return '物理Unit'+m[1];
+    m=/(?:chem)-?(\d+)/i.exec(u);if(m)return '化学Unit'+m[1];
+    m=/(?:bio)-?(\d+)/i.exec(u);if(m)return '生物Unit'+m[1];
+    m=/(?:geo)-?(\d+)/i.exec(u);if(m)return '地理Unit'+m[1];
+    m=/(?:history)-?(\d+)/i.exec(u);if(m)return '歴史Unit'+m[1];
+    m=/unit-?(\d+)/i.exec(u);if(m)return 'Unit'+m[1];
+    if(/special-?\d+/i.test(u))return 'Special';
+    return '';
+  }
   function todoKind(t){
     var u=String(t.url||''),ti=String(t.title||''),k='',lab='';
     if(/[?&]video=/.test(u)){k='video';}
@@ -780,13 +822,19 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
       var resB=(t.done&&t.result&&t.result.total)?'<span class="tag res" title="テスト結果">'+(t.daily?'今日 ':'結果 ')+'<b>'+t.result.correct+'/'+t.result.total+'</b> 正解</span>':'';
       var fxB='<button type="button" class="tag fx" data-fx="'+esc(t.id)+'">時間修正</button>';
       if(t.done)tmB=resB+tmB+fxB.replace('class="tag fx"','class="tag fx fxi"');
-      var tk=todoKind(t);
+      var tk=todoKind(t),ts=todoSubject(t),tu=todoUnit(t),sc=ts?col(ts):null;
       return '<div class="task td'+(tk?' k-'+tk.k:'')+(t.done?' done':'')+(t.carried_to?' carried':'')+(t.locked?' carried locked':'')+'">'
         +'<div class="r1"><button type="button" class="box" data-td="'+esc(t.id)+'" aria-label="完了にする" style="padding:0">'+(t.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>':'')+'</button>'
+        +'<div class="td-body">'
+        +'<div class="tbadges">'
+        +(ts?'<span class="tbadge tsubj" style="background:'+sc[0]+';color:'+sc[1]+'">'+esc(ts)+'</span>':'')
+        +(tu?'<span class="tbadge tunit">'+esc(tu)+'</span>':'')
         +(tk?'<span class="tkind k-'+tk.k+'">'+tk.ico+' '+esc(tk.lab)+'</span>':'')
         +'<span class="tag nm">'+esc(n)+'</span>'
+        +(t.own?'<button type="button" class="tag" data-del="'+esc(t.id)+'" style="padding:4px 8px;font-size:12px;background:#fff">消す</button>':'')
+        +'</div>'
         +'<span class="kt">'+(t.from?'<span class="tag from">'+(t.from===addDays(jstToday(),-1)?'前日から':esc(md(t.from))+'から')+'</span>':'')+(t.locked?'<span class="tag carryb">🔒 前の項目が先</span>':'')+(t.carried_to?'<span class="tag carryb">➡ きょうへ持ち越し済み（きょうの画面で操作）</span>':'')+esc(t.title)+(t.auto?' <small style="color:#1C6436">（自動で完了）</small>':'')+'</span>'
-        +(t.own?'<button type="button" class="tag" data-del="'+esc(t.id)+'" style="padding:4px 8px;font-size:12px;background:#fff">消す</button>':'')+'</div>'
+        +'</div></div>'
         +((t.redo&&!t.done)?'<div class="redo" style="margin:4px 0;padding:6px 10px;border-radius:8px;background:#FFF4E0;color:#8A4B00;font-size:13px;font-weight:700">📺 '+esc(t.redo_msg||'もう一度やろう')+'</div>':'')
         +'<div class="r2"><span class="s1">'+(t.url?'<a class="tag open" href="'+esc(extUrl(t.url))+'" data-ext="1" target="_blank" rel="noopener">開く</a>':'')+'</span><span class="s2">'+tmB+'</span></div>'
         +(t.done?'':'<div class="r3">'
