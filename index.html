@@ -255,17 +255,79 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   .wt-ev{padding:1px 2px;border-left-width:2.5px}.wt-ev b{font-size:8.5px}.wt-t,.wt-s{font-size:7.5px}
   .wt-seg{font-size:7px}
 }
+/* TOP 全体ビュー（2027-01-01 段階1: スマホ縦1列・8ステップ丸＋イナズマ線） */
+.tvbtn{border:1px solid #455667;background:#243342;color:#D9E4EE;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px}
+.ov-strip{background:#fff;border:1px solid #E5E2D9;border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ov-qlink{border:1px solid #E5E2D9;background:#FAF9F5;border-radius:7px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;text-decoration:none;color:var(--ink)}
+.ov-qlink.vocab{border-left:3.5px solid #C2185B;background:#FFF8FA}
+.ov-qlink.study{border-left:3.5px solid var(--teal);background:#F3FAFB}
+.ov-qlink .qt{font-size:11px;font-weight:900}.ov-qlink .qs{font-size:9px;color:var(--sub)}
+.ov-pill{display:inline-flex;align-items:center;gap:2px;font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:999px;white-space:nowrap}
+.ov-pill.today{background:#FFF1E6;color:#C2410C;border:1.5px solid #F97316}
+.ov-pill.week{background:#E6F5F8;color:#0E6278;border:1.5px dashed #1B8AA5}
+.ov-ctrl{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:0 2px}
+.ov-chips{display:flex;gap:4px}
+.ov-chip{border:1px solid #D5DCE3;background:#fff;color:var(--sub);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px}
+.ov-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.ov-chip.today.on{background:#C2410C;border-color:#C2410C}
+.ov-chip.week.on{background:#0E6278;border-color:#0E6278}
+.ov-leg{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--sub);font-weight:700}
+.ov-leg i{display:inline-block;width:13px;height:3px;border-radius:2px;background:#DF8220;vertical-align:middle;margin-right:2px}
+.ov-card{background:#fff;border:1px solid #E5E2D9;border-radius:10px;overflow:hidden}
+.ov-sbar{background:#FBF9F4;border-bottom:1px solid #E5E2D9;padding:5px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.ov-sbar b{font-size:12px;font-weight:900}.ov-sbar span{font-size:9.5px;color:var(--sub)}
+.ov-wrap{position:relative;background:#fff}
+.ov-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.ov-fglow{fill:none;stroke:rgba(223,130,32,.26);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.ov-fline{fill:none;stroke:#DF8220;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ov-grid{display:grid;grid-template-columns:84px repeat(8,minmax(0,1fr)) 50px;align-items:center}
+@media (max-width:380px){.ov-grid{grid-template-columns:74px repeat(8,minmax(0,1fr)) 44px}}
+.ov-sh{background:#F9F8F4;border-bottom:1px solid #E5E2D9;padding:4px 4px;text-align:center;font-size:8.5px;font-weight:700;color:var(--sub);line-height:1.15}
+.ov-sh .psep{border-left:1px dashed #CBC6BA}
+.ov-sb{border-bottom:1px solid #ECEAE2}.ov-sb:last-child{border-bottom:0}
+.ov-sbh{width:100%;border:0;background:#FCFBF8;padding:5px 8px;display:flex;align-items:center;gap:6px;text-align:left}
+.ov-ico{width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;flex-shrink:0}
+.ov-sn{font-size:12px;font-weight:900}.ov-sc{font-size:10px;color:var(--mute);font-weight:700}
+.ov-sr{margin-left:auto;display:flex;align-items:center;gap:4px}
+.ov-emp{padding:2px 8px 6px 32px;font-size:10px;color:var(--mute)}
+.ov-ur{position:relative;padding:4px 4px;min-height:36px;border-top:1px solid #F3F1EB;background:#fff}
+.ov-ur.hm{padding-top:13px;min-height:44px}
+.ov-ur.rt{background:linear-gradient(90deg,#FFF8F1 0%,#fff 42%);box-shadow:inset 3px 0 0 #F97316}
+.ov-ur.rw{background:linear-gradient(90deg,#F4FBFD 0%,#fff 42%);box-shadow:inset 3px 0 0 #1B8AA5}
+.ov-un{border:0;background:transparent;padding:0 3px 0 4px;text-align:left;min-width:0;display:flex;flex-direction:column}
+.ov-uc{font-size:10.5px;font-weight:900;color:var(--ink);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-us{font-size:8.5px;color:var(--sub);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ov-cell{position:relative;display:flex;align-items:center;justify-content:center;height:100%}
+.ov-cell:not(.fs)::before{content:'';position:absolute;top:50%;left:-50%;width:100%;height:1.5px;background:#E1DDD3;z-index:0}
+.ov-cell.pd:not(.fs)::before{background:#8B877E;height:2.5px}
+.ov-cell.psep{border-left:1px dashed #D3CEC2}
+.ov-hit{position:relative;z-index:3;border:0;background:transparent;width:100%;height:30px;padding:0;display:flex;align-items:center;justify-content:center}
+.ov-hit:disabled{cursor:default}
+.ov-dot{width:21px;height:21px;border-radius:50%;border:1.5px solid #CFCBC0;background:#fff;color:#8B877E;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.ov-dot.s-done,.ov-dot.s-ok{background:#6E6B64;border-color:#6E6B64;color:#fff}
+.ov-dot.s-gold{background:#C4851C;border-color:#C4851C;color:#fff}
+.ov-dot.s-now{background:#E8F1FD;border-color:#2970E5;color:#1C58C7}
+.ov-dot.s-red{background:#C83232;border-color:#C83232;color:#fff;box-shadow:0 0 0 3px rgba(200,50,50,.22)}
+.ov-dot.s-cg{background:#1F8A4C;border-color:#1F8A4C;color:#fff;box-shadow:0 0 0 3px rgba(31,138,76,.22)}
+.ov-dot.mt{outline:2.5px solid #F97316;outline-offset:1.5px}
+.ov-dot.mw{outline:2px dashed #1B8AA5;outline-offset:1.5px}
+.ov-tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:7.5px;font-weight:900;padding:0 3.5px;border-radius:3px;line-height:1.3;white-space:nowrap;z-index:4}
+.ov-tag.today{background:#C2410C;color:#fff}.ov-tag.week{background:#0E6278;color:#fff}
+.ov-st{border:0;border-radius:5px;padding:2px 3px;font-size:8.5px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.ov-st.t-red{background:#FDECEC;color:#B71C1C}.ov-st.t-green{background:#E4F5EA;color:#186F3C}.ov-st.t-navy{background:#E8F1FD;color:#1C58C7}.ov-st.t-gold{background:#FEF5E4;color:#A66A08}.ov-st.t-gray{background:#F0EFEA;color:#6E6B64}
+.ov-sitem{border:1px solid #E5E2D9;background:#FAF9F5;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px;margin-bottom:7px}
+.ov-sgo{display:flex;align-items:center;justify-content:center;height:36px;border-radius:8px;background:var(--teal);color:#fff;font-size:12px;font-weight:900;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="toprow"><span id="who">TAKUMI · 1年1組</span><span id="dismiss"></span></div>
+    <div class="toprow"><span id="who">TAKUMI · 1年1組</span><span><span id="dismiss"></span><button type="button" class="tvbtn" id="tvDashBtn" title="SonyHome 外出先 Dashboard">TV</button></span></div>
     <div class="seg" id="tabs">
-      <button type="button" data-tab="td">きょう</button>
+      <button type="button" data-tab="top">TOP 全体</button>
+      <button type="button" data-tab="td">やること</button>
       <button type="button" data-tab="tt">時間割</button>
       <button type="button" data-tab="sc">予定</button>
-      <button type="button" data-tab="db">Dashboard</button>
     </div>
     <div class="daynav">
       <button type="button" class="round" id="prev" aria-label="前の日"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -283,7 +345,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.20.1';
+  var UI_BUILD='0.21.0';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"保健":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"技家":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -652,6 +714,10 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   // ---- ヘッダー ----
   function renderHeader(){
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===S.tab);});
+    var showNav=S.tab!=='top';
+    var dn=document.querySelector('.daynav');if(dn)dn.style.display=showNav?'':'none';
+    if($('week'))$('week').style.display=showNav?'':'none';
+    if(!showNav)return;
     var diff=Math.round((Date.parse(S.sel)-Date.parse(S.base))/864e5);
     var w=dowOf(S.sel);
     var onToday;
@@ -1040,6 +1106,143 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
       if(window.liff&&liff.isInClient&&liff.isInClient()){liff.openWindow({url:DASHBOARD_URL,external:false});return;}
     }catch(e){}
     location.href=DASHBOARD_URL;
+  }
+  // ---- TOP 全体ビュー（2027-01-01 段階1: 読み取り専用・StudyApp apiTopOverview）----
+  var OV={data:null,loading:false,err:'',filter:'all',open:{}};
+  var OV_CACHE_KEY='tdt_top_ov_v1';
+  var OV_STEPS=['一通り','誤答','全問','復習','Quiz完','紙実施','紙誤答','紙完'];
+  var OV_STYLE={kok:['国','#7B2D26'],sug:['数','#673AB7'],eng:['E','#1E88E5'],rik:['理','#37474F'],sha:['社','#795548'],ong:['音','#8E24AA'],bij:['美','#8D6E63'],hok:['保','#00838F'],gik:['技','#558B2F']};
+  function ovLoadCache(){try{var d=JSON.parse(localStorage.getItem(OV_CACHE_KEY)||'null');return d&&Array.isArray(d.subjects)?d:null;}catch(e){return null;}}
+  function ovSaveCache(d){try{localStorage.setItem(OV_CACHE_KEY,JSON.stringify(d));}catch(e){}}
+  function loadTopOverview(fresh){
+    if(!OV.data){var c=ovLoadCache();if(c)OV.data=c;}
+    OV.loading=true;OV.err='';
+    if(S.tab==='top')renderTopOverview();
+    api('api/top_overview',fresh?{fresh:'1'}:{}).then(function(r){
+      OV.data=r;OV.loading=false;OV.err='';ovSaveCache(r);
+      if(S.tab==='top')renderTopOverview();
+    }).catch(function(e){
+      OV.loading=false;OV.err=e.message||'取得失敗';
+      if(S.tab==='top')renderTopOverview();
+    });
+  }
+  function ovDrawFrontiers(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ov-wrap]'),function(wrap){
+      var id=wrap.getAttribute('data-ov-wrap');
+      var svg=wrap.querySelector('[data-ov-svg="'+id+'"]');if(!svg)return;
+      var wr=wrap.getBoundingClientRect();if(!wr.width||!wr.height)return;
+      var dots=wrap.querySelectorAll('[data-ov-f="1"]');
+      if(dots.length<2){svg.innerHTML='';return;}
+      var pts=[];
+      for(var i=0;i<dots.length;i++){var r=dots[i].getBoundingClientRect();pts.push((r.left-wr.left+r.width/2).toFixed(1)+' '+(r.top-wr.top+r.height/2).toFixed(1));}
+      var dAttr='M'+pts.join(' L');
+      svg.setAttribute('viewBox','0 0 '+wr.width+' '+wr.height);
+      svg.innerHTML='<path class="ov-fglow" d="'+dAttr+'"/><path class="ov-fline" d="'+dAttr+'"/>';
+    });
+  }
+  function ovShowSheet(subjName,unitCode,stepIdx,items){
+    if(!items||!items.length)return;
+    var m=document.createElement('div');m.className='sc-modal';
+    var title=subjName+' '+unitCode+(stepIdx>=0?'｜'+OV_STEPS[stepIdx]:'');
+    var list=items.map(function(it){
+      var isT=(it.tags||[]).indexOf('today')>=0;
+      return '<div class="ov-sitem"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:12px">'+esc(it.title)+'</b><span class="ov-pill '+(isT?'today':'week')+'">'+(isT?'★今日':'◆7日以内')+'</span></div>'+
+        '<div style="font-size:10px;color:var(--sub)">目安 約'+esc(it.estMin||7)+'分 ／ 予定日 '+esc(it.planDate||'')+'</div>'+
+        '<a class="ov-sgo" data-ext="1" href="'+esc(extUrl(it.url))+'" target="_blank" rel="noopener">この教材を直接開く ›</a></div>';
+    }).join('');
+    m.innerHTML='<div class="sc-sheet"><h3 style="margin:0 0 8px;font-size:14px">'+esc(title)+'</h3>'+list+'<button type="button" class="big ghost" style="width:100%;margin-top:4px">閉じる</button></div>';
+    m.onclick=function(ev){if(ev.target===m||ev.target.tagName==='BUTTON')m.parentNode.removeChild(m);};
+    document.body.appendChild(m);
+  }
+  function renderTopOverview(){
+    var d=OV.data;
+    if(!d){
+      $('main').innerHTML='<div class="msg">'+(OV.err?'全体ビューを読み込めませんでした: '+esc(OV.err)+'<br><button type="button" class="big ghost" id="ovRetry" style="width:100%;margin-top:8px">再読み込み</button>':'全体ビューを読み込み中…')+'</div>';
+      var rb=$('ovRetry');if(rb)rb.onclick=function(){loadTopOverview(true);};
+      return;
+    }
+    var counts=d.counts||{today:0,within7d:0};
+    var eiken=(d.daily&&d.daily.eiken)||{done:false,estMin:15,url:'https://shimakenize.github.io/Simpleflashcard-pages/'};
+    var sh='<div class="ov-grid ov-sh"><div></div>'+OV_STEPS.map(function(s,i){return '<div class="'+(i===5?'psep':'')+'">'+(i+1)+'<br>'+s+'</div>';}).join('')+'<div>状況</div></div>';
+    function groupHtml(gid,title,subText,groupKey){
+      var subs=(d.subjects||[]).filter(function(s){return s.group===groupKey;});
+      var body=subs.map(function(s){
+        var st=OV_STYLE[s.key]||[s.name.slice(0,1),'#55636F'];
+        var units=(s.units||[]).filter(function(u){
+          var items=u.items||[];
+          if(OV.filter==='today')return items.some(function(it){return (it.tags||[]).indexOf('today')>=0;});
+          if(OV.filter==='week')return items.length>0;
+          return true;
+        });
+        if(OV.filter!=='all'&&units.length===0)return '';
+        var tCnt=0,wCnt=0;
+        (s.units||[]).forEach(function(u){(u.items||[]).forEach(function(it){if((it.tags||[]).indexOf('today')>=0)tCnt++;else wCnt++;});});
+        var isOpen=OV.filter!=='all'?true:(OV.open[s.key]!==false);
+        var badges=(tCnt?'<span class="ov-pill today">★今日'+tCnt+'</span>':'')+(wCnt?'<span class="ov-pill week">◆7日'+wCnt+'</span>':'');
+        var rowsHtml='';
+        if(!(s.units||[]).length){
+          rowsHtml='<div class="ov-emp">'+esc(s.note||'Unit なし')+'</div>';
+        }else if(isOpen){
+          rowsHtml=units.map(function(u){
+            var items=u.items||[];
+            var hasT=items.some(function(it){return (it.tags||[]).indexOf('today')>=0;});
+            var hasW=items.length>0;
+            var rCls='ov-grid ov-ur'+(hasW?' hm':'')+(hasT?' rt':(hasW?' rw':''));
+            var cells=(u.steps||[]).map(function(stp,idx){
+              var prev=idx>0?u.steps[idx-1]:'';
+              var pd=prev==='done'||prev==='ok'||prev==='gold';
+              var sym=(stp==='done'||stp==='ok'||stp==='gold')?'✓':String(idx+1);
+              var sItems=items.filter(function(it){return it.stepIndex===idx;});
+              var sT=sItems.some(function(it){return (it.tags||[]).indexOf('today')>=0;});
+              var sW=sItems.length>0;
+              var mCls=sT?' mt':(sW?' mw':'');
+              var tagTxt=sT?(sItems.length>1?'★今日('+sItems.length+')':'★今日'):(sW?(sItems.length>1?'◆7日('+sItems.length+')':'◆7日'):'');
+              var tagH=tagTxt?'<span class="ov-tag '+(sT?'today':'week')+'">'+tagTxt+'</span>':'';
+              var dataAttr=sItems.length?' data-ov-pick="'+esc(s.key+'|'+u.unitId+'|'+idx)+'"':' disabled aria-disabled="true"';
+              return '<div class="ov-cell'+(idx===0?' fs':'')+(idx===5?' psep':'')+(pd?' pd':'')+'">'+tagH+
+                '<button type="button" class="ov-hit"'+dataAttr+'><span class="ov-dot s-'+esc(stp)+mCls+'"'+(idx===u.frontierStep?' data-ov-f="1"':'')+'>'+sym+'</span></button></div>';
+            }).join('');
+            var rowPick=items.length?' data-ov-pick="'+esc(s.key+'|'+u.unitId+'|-1')+'"':' disabled aria-disabled="true"';
+            return '<div class="'+rCls+'"><button type="button" class="ov-un"'+rowPick+'><span class="ov-uc">'+esc(u.code)+'</span><span class="ov-us">'+esc(u.title)+'</span></button>'+cells+
+              '<button type="button" class="ov-st t-'+esc(u.tone||'gray')+'"'+rowPick+'>'+esc(u.statusText||'')+'</button></div>';
+          }).join('');
+        }
+        return '<div class="ov-sb"><button type="button" class="ov-sbh" data-ov-tog="'+esc(s.key)+'"><span class="ov-ico" style="background:'+st[1]+'">'+st[0]+'</span><span class="ov-sn">'+esc(s.name)+'</span>'+((s.units||[]).length?'<span class="ov-sc">'+s.units.length+' Unit</span>':'')+'<span class="ov-sr">'+badges+((s.units||[]).length?'<span style="font-size:9px;color:var(--mute)">'+(isOpen?'▲':'▼')+'</span>':'')+'</span></button>'+rowsHtml+'</div>';
+      }).join('')||'<div class="ov-emp" style="padding:10px;text-align:center">該当なし</div>';
+      return '<section class="ov-card"><div class="ov-sbar"><b>'+esc(title)+'</b><span>'+esc(subText)+'</span></div><div class="ov-wrap" data-ov-wrap="'+gid+'"><svg class="ov-svg" data-ov-svg="'+gid+'"></svg>'+sh+body+'</div></section>';
+    }
+    var provTxt=d.term&&d.term.provisional?'日程未確定(暫定)':'';
+    var warnHtml=OV.err?'<div class="note" style="background:#FFF3D6;color:#6E4A00;border-radius:6px;padding:4px 8px">更新失敗（前回表示: '+esc((d.updatedAt||'').slice(11,16))+'）</div>':'';
+    $('main').innerHTML=warnHtml+
+      '<div class="ov-strip">'+
+        '<a class="ov-qlink vocab" data-ext="1" href="'+esc(extUrl(eiken.url))+'" target="_blank" rel="noopener"><div><div class="qt">英検 単語帳</div><div class="qs">毎日固定 '+esc(eiken.estMin||15)+'分</div></div>'+(eiken.done?'<span class="ov-pill week">✓済</span>':'<span class="ov-pill today">★今日</span>')+'</a>'+
+        '<a class="ov-qlink study" data-ext="1" href="'+esc(extUrl('https://english-study-app-ashen.vercel.app/'))+'" target="_blank" rel="noopener"><div><div class="qt">StudyApp</div><div class="qs">詳細・管理</div></div><span style="font-size:11px;font-weight:900;color:var(--teal)">開く ›</span></a>'+
+      '</div>'+
+      '<div class="ov-ctrl"><div class="ov-chips">'+
+        '<button type="button" class="ov-chip'+(OV.filter==='all'?' on':'')+'" data-ov-f="all">全体</button>'+
+        '<button type="button" class="ov-chip today'+(OV.filter==='today'?' on':'')+'" data-ov-f="today">★今日 '+counts.today+'</button>'+
+        '<button type="button" class="ov-chip week'+(OV.filter==='week'?' on':'')+'" data-ov-f="week">◆7日以内 '+counts.within7d+'</button>'+
+      '</div><div class="ov-leg"><span><i></i>進捗ライン</span>'+(provTxt?'<span>'+provTxt+'</span>':'')+'</div></div>'+
+      groupHtml('core','主要5教科','◆7日以内＝今日〜6日後','core')+
+      groupHtml('sub','実技4教科','音楽・美術・保健体育・技術家庭','sub');
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ov-f]'),function(b){
+      if(b.tagName!=='BUTTON')return;
+      b.onclick=function(){OV.filter=b.getAttribute('data-ov-f');renderTopOverview();};
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ov-tog]'),function(b){
+      b.onclick=function(){if(OV.filter!=='all')return;var k=b.getAttribute('data-ov-tog');OV.open[k]=(OV.open[k]===false);renderTopOverview();};
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ov-pick]'),function(b){
+      b.onclick=function(){
+        var p=b.getAttribute('data-ov-pick').split('|'),sk=p[0],uid=p[1],sidx=Number(p[2]);
+        var sub=(d.subjects||[]).filter(function(x){return x.key===sk;})[0];if(!sub)return;
+        var un=(sub.units||[]).filter(function(x){return x.unitId===uid;})[0];if(!un)return;
+        var list=sidx>=0?(un.items||[]).filter(function(it){return it.stepIndex===sidx;}):(un.items||[]);
+        ovShowSheet(sub.name,un.code,sidx,list);
+      };
+    });
+    requestAnimationFrame(ovDrawFrontiers);
   }
   function renderDashboard(){
     $('main').innerHTML='<div class="h">Dashboard</div>'+
@@ -1447,15 +1650,16 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     },{passive:true});
   })();
   var _lastLand=isLandscape();
-  function onOrient(){var cur=isLandscape();if(cur===_lastLand)return;_lastLand=cur;if(S.tab==='sc')renderSchedule();else syncLand();}
+  function onOrient(){if(S.tab==='top')requestAnimationFrame(ovDrawFrontiers);var cur=isLandscape();if(cur===_lastLand)return;_lastLand=cur;if(S.tab==='sc')renderSchedule();else syncLand();}
   window.addEventListener('resize',onOrient);
   window.addEventListener('orientationchange',function(){setTimeout(onOrient,120);});
-  function render(){syncLand();if(S.tab==='td')renderTodos();else if(S.tab==='sc')renderSchedule();else if(S.tab==='tt')renderTimetable();else if(S.tab==='fam')renderFamily();else if(S.tab==='db')renderDashboard();else renderTodos();}
+  function render(){syncLand();if(S.tab==='top')renderTopOverview();else if(S.tab==='td')renderTodos();else if(S.tab==='sc')renderSchedule();else if(S.tab==='tt')renderTimetable();else if(S.tab==='fam')renderFamily();else if(S.tab==='db')renderDashboard();else renderTopOverview();}
 
   $('prev').onclick=function(){go(addDays(S.sel,S.tab==='tt'?-7:-1));};
   $('next').onclick=function(){go(addDays(S.sel,S.tab==='tt'?7:1));};
   $('todayBtn').onclick=function(){if(S.base)go(S.base);};
-  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){S.tab=b.getAttribute('data-tab');renderHeader();render();if(S.tab==='td')loadTodos(true);if(S.tab==='ck')loadState();if(S.tab==='db')openDashboard();};});
+  if($('tvDashBtn'))$('tvDashBtn').onclick=openDashboard;
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){S.tab=b.getAttribute('data-tab');renderHeader();render();if(S.tab==='top')loadTopOverview(false);if(S.tab==='td')loadTodos(true);if(S.tab==='ck')loadState();if(S.tab==='db')openDashboard();};});
 
   // ---- 起動 ----
   // 速さのため（2026-10-06）:
@@ -1481,10 +1685,10 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   function startUi(){
     if(started)return;started=true;
     S.base=jstToday();S.sel=S.base;
-    // 下校後（14時以降）の授業日は帰宅チェックから開く
-    // 起動時は「きょう」（きょうやることリスト）から開く（2026-12-21）
-    S.tab='td';
-    var q=new URLSearchParams(location.search).get('tab');if(q==='tt'||q==='td'||q==='sc')S.tab=q;
+    // 起動時は「TOP 全体」（全体ビュー＋イナズマ線）から開く（2027-01-01）
+    S.tab='top';
+    var q=new URLSearchParams(location.search).get('tab');if(q==='top'||q==='tt'||q==='td'||q==='sc')S.tab=q;
+    if(S.tab==='top'&&!OV.data){var ovc=ovLoadCache();if(ovc)OV.data=ovc;}
     renderHeader();render();
   }
   function showFatal(msg){
@@ -1584,6 +1788,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
       if(!started)startUi();
       else{renderHeader();render();}
       if(S.tab==='ck'&&S.sel!==today)loadState();
+      if(S.tab==='top')loadTopOverview(false);
       if(S.tab==='td')loadTodos(true);
       setTimeout(showNews,400);
       clog('boot_done','total '+(Date.now()-T0)+'ms school '+(sc.school?'sent':'cached'));
