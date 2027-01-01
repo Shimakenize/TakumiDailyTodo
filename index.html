@@ -309,15 +309,20 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 .ov-sbar{background:#FBF9F4;border-bottom:1px solid #E5E2D9;padding:5px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .ov-sbar-btn{width:100%;border:0;border-bottom:1px solid #E5E2D9;cursor:pointer;font-family:inherit;text-align:left;color:inherit}.ov-uarr{font-style:normal;font-size:9px;color:var(--mute);margin-right:2px}
 .ov-ucwrap{padding:4px 8px 8px;background:#FBFAF6;border-bottom:1px solid #E5E2D9}
-.ov-ucard{background:#fff;border:1px solid #E5E2D9;border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;gap:6px}
-.ov-uch{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px}.ov-uch span:not(.ov-st){font-size:10px;color:var(--sub)}
-.ov-ucl8{display:flex;gap:2px}.ov-ucs{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.ov-ucs .ov-dot{width:19px;height:19px}
-.ov-ucl{font-size:7.5px;color:var(--sub);text-align:center;line-height:1.1}
-.ov-ucb{width:auto!important;text-align:left!important;font-size:12px!important;padding:5px 8px!important;white-space:normal!important}
-.ov-ucbox{border:1px solid #E5E2D9;border-radius:7px;padding:5px 6px;display:flex;flex-direction:column;gap:4px}.ov-ucbh{font-size:10px;font-weight:800;color:var(--sub)}
-.ov-uci{display:flex;align-items:center;gap:5px;border:1px solid #E5E2D9;border-radius:6px;padding:4px 6px;text-decoration:none;color:var(--ink);font-size:11px}.ov-uci.dn{opacity:.55}
-.ov-uck{font-weight:800;white-space:nowrap}.ov-uct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ov-uce{font-size:9.5px;color:var(--sub);white-space:nowrap}
-.ov-ucn{font-size:10px;color:var(--sub)}.ov-ucopen{font-size:11px;font-weight:700;color:#2563eb;text-decoration:none;align-self:flex-end}
+.ov-uc-c{background:#fff;border:1px solid #E5E2D9;border-radius:11px;padding:8px 9px;display:flex;flex-direction:column;gap:7px}
+.ov-uc-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px}.ov-uc-h span:not(.ov-uc-pl){font-size:10.5px;color:var(--sub)}
+.ov-uc-pl{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:auto}
+.ov-uc-lad{display:flex;position:relative}.ov-uc-lad::before{content:"";position:absolute;left:6%;right:6%;top:10px;height:3px;background:#CBD5E1;border-radius:2px}
+.ov-uc-s{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;position:relative}.ov-uc-s .ov-dot{width:20px;height:20px}
+.ov-uc-l{font-size:7.5px;color:var(--sub);text-align:center;line-height:1.1}
+.ov-uc-nx{display:flex;align-items:center;gap:8px;border-radius:10px;padding:7px 10px}.ov-uc-nxt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.ov-uc-nxt b{font-size:13px}.ov-uc-nxt span{font-size:10.5px}
+.ov-uc-todo{background:#E7F7EE;color:#166534;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ov-uc-nd{border:1px solid #E5E2D9;border-radius:9px;padding:6px 8px;display:flex;flex-direction:column;gap:5px}.ov-uc-ndh{font-size:10px;font-weight:700;color:var(--sub)}
+.ov-uc-ndi{display:flex;align-items:center;gap:6px;border:1px solid #E5E2D9;border-radius:8px;padding:7px 8px;text-decoration:none;color:var(--ink);font-size:11.5px}.ov-uc-ndi b{flex:1;min-width:0}
+.ov-uc-dot{width:7px;height:7px;border-radius:50%;background:#DC2626;flex:0 0 auto}.ov-uc-lock{font-size:10px;color:var(--sub)}
+.ov-uc-mb{font:inherit;font-size:12px;font-weight:700;color:var(--sub);min-height:38px;border-radius:10px;border:1px dashed #94A3B8;background:transparent;cursor:pointer}
+.ov-uc-ml{display:flex;flex-direction:column;gap:4px}.ov-uc-ml[hidden]{display:none}
+.ov-uc-mi{display:flex;align-items:center;gap:6px;border:1px solid #E5E2D9;border-radius:7px;padding:5px 7px;text-decoration:none;color:var(--ink);font-size:11px}.ov-uc-mi.dn{opacity:.6}.ov-uc-mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ov-sarr{font-style:normal;font-size:10px;color:var(--mute);margin-left:auto}
 .ov-sbar b{font-size:12px;font-weight:900}.ov-sbar span{font-size:9.5px;color:var(--sub)}
 .ov-wrap{position:relative;background:#fff}
@@ -1342,25 +1347,56 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   var OV={data:null,loading:false,err:'',filter:'all',open:{},secClosed:{},uopen:{}};
   // 科目の並び順（2027-01-02 島田さん指定: 英検→英語・数学・国語・理科・社会→音楽・美術・技術家庭・保健体育）
   var OV_ORDER=['eiken','eng','sug','kok','rik','sha','ong','bij','gik','hok'];
-  var OV_KIND={video:'▶ 動画',quiz:'◆ クイズ',review:'★ 復習テスト',paperwrong:'■ 紙の誤答'};
   var ESA_BASE='https://english-study-app-ashen.vercel.app';
-  // Unit を開いたときのカード（StudyApp の Unit カード相当: 段階・状況・やること）。TOP のデータから組み立てる
-  function ovUnitCard(s,u,items){
-    var steps=u.steps||[];
-    var LAB=['一通り','誤答つぶし','全問正解','復習','Quizマスター','紙 実施','紙 誤答つぶし','紙 完了'];
-    var ladder=steps.map(function(stp,i){var dn=stp==='done'||stp==='ok'||stp==='gold';return '<div class="ov-ucs"><span class="ov-dot s-'+esc(stp)+'">'+(dn?'✓':(i+1))+'</span><span class="ov-ucl">'+LAB[i]+'</span></div>';}).join('');
-    var locked=steps[4]&&!(steps[4]==='done'||steps[4]==='ok'||steps[4]==='gold')&&steps[5]==='todo';
-    var rows=items.map(function(it){
-      var td=(it.tags||[]).indexOf('today')>=0;
-      var href=/^https?:/.test(it.url||'')?it.url:ESA_BASE+(it.url||'/');
-      return '<a class="ov-uci'+(it.state==='done'?' dn':'')+'" data-ext="1" href="'+esc(extUrl(href))+'" target="_blank" rel="noopener"><span class="ov-uck">'+esc(OV_KIND[it.kind]||'')+'</span><span class="ov-uct">'+esc(it.title||'')+'</span>'+(it.estMin?'<span class="ov-uce">'+it.estMin+'分</span>':'')+'<span class="ov-pill '+(td?'today':'week')+'">'+(td?'★今日':'◆7日以内')+'</span></a>';
-    }).join('');
-    return '<div class="ov-ucard"><div class="ov-uch"><b>'+esc(u.code||u.unitId)+'</b>'+(u.title?'<span>'+esc(u.title)+'</span>':'')+(u.statusText?'<span class="ov-st t-'+esc(u.tone||'gray')+'" style="width:auto;padding:2px 7px">'+esc(u.statusText)+'</span>':'')+'</div>'+
-      '<div class="ov-ucl8">'+ladder+'</div>'+
-      (u.statusText?'<div class="ov-ucb ov-st t-'+esc(u.tone||'gray')+'">'+esc(u.statusText)+'</div>':'')+
-      '<div class="ov-ucbox"><div class="ov-ucbh">やること（'+items.length+'件）</div>'+(rows||'<div class="ov-ucn">いまやることはありません</div>')+'</div>'+
-      (locked?'<div class="ov-ucn">🔒 紙テストは Quizマスター後に解禁されます</div>':'')+
-      '<a class="ov-ucopen" data-ext="1" href="'+esc(extUrl(ESA_BASE+'/'))+'" target="_blank" rel="noopener">'+esc(s.name||'')+'のページで教材一覧を開く ›</a></div>';
+  var OV_PAGE={eng:'/herewego1',kok:'/kokugo1',sug:'/sugaku1',rik:'/rika1',sha:'/shakai1',ong:'/ongaku1',hok:'/hoken1',gik:'/gika1'};
+  function ovItemHref(it){return esc(extUrl(/^https?:/.test(it.url||'')?it.url:ESA_BASE+(it.url||'/')));}
+  function ovVideoHref(s,v){return esc(extUrl(ESA_BASE+(OV_PAGE[s.key]||'/')+'?video='+encodeURIComponent(v.id)));}
+  /** Unit を開いたときのカード。StudyApp の Unit カード（誤答の帯・全問正解までに必要なこと・教材一覧）と同じ構成を、TOP の API データから組み立てる */
+  var OV_UC_KIND = { video: "▶ 動画", quiz: "◆ クイズ", review: "★ 復習テスト", paperwrong: "■ 紙の誤答" };
+  var OV_UC_TONE = { red: ["#fee2e2", "#991b1b"], green: ["#dcfce7", "#166534"], navy: ["#e0e7ff", "#1e3a8a"], gold: ["#fef3c7", "#854d0e"], gray: ["#f1f5f9", "#475569"] };
+  function ovUnitCard(s, u, items) {
+    var steps = u.steps || [];
+    var card = u.card || {};
+    var label = card.label || u.statusText || "";
+    var tone = OV_UC_TONE[u.tone] || OV_UC_TONE.gray;
+    var LAB = ["一通り", "誤答つぶし", "全問正解", "復習", "Quizマスター", "紙 実施", "紙 誤答つぶし", "紙 完了"];
+    var pd = function (x) { return x === "done" || x === "ok" || x === "gold"; };
+    var ladder = steps.map(function (stp, i) {
+      return '<div class="ov-ucs"><span class="ov-dot s-' + esc(stp) + '">' + (pd(stp) ? "✓" : i + 1) + '</span><span class="ov-ucl">' + LAB[i] + "</span></div>";
+    }).join("");
+    var isQ = function (it) { return it.kind === "quiz" || it.kind === "review" || it.kind === "paperwrong"; };
+    var todayFirst = items.slice().sort(function (a, b) { return ((b.tags || []).indexOf("today") >= 0 ? 1 : 0) - ((a.tags || []).indexOf("today") >= 0 ? 1 : 0); });
+    var first = todayFirst[0];
+    var wr = card.wrongRemaining;
+    var head2 = (wr != null && wr > 0 && u.tone === "red") ? "誤答が あと" + wr + "問" : (label || "");
+    var detail = first ? "「" + (first.title || "") + "」" + (first.kind === "video" ? "を見る" : "をもう一度解く") : "";
+    var nextBox = head2
+      ? '<div class="ov-ucnx" style="background:' + tone[0] + ";color:" + tone[1] + '"><div class="ov-ucnxt"><b>' + esc(head2) + "</b>" +
+        (detail ? "<span>" + esc(detail) + "</span>" : "") + "</div>" +
+        (items.length ? '<span class="ov-uctodo">やること ' + items.length + "件</span>" : "") + "</div>"
+      : "";
+    var needs = items.filter(function (it) { return isQ(it) && it.stepIndex <= 2; });
+    var needBox = needs.length
+      ? '<div class="ov-ucnd"><div class="ov-ucndh">全問正解までに必要なこと（' + needs.length + "件）</div>" + needs.map(function (it) {
+          return '<a class="ov-ucndi" data-ext="1" href="' + ovItemHref(it) + '" target="_blank" rel="noopener"><i class="ov-ucdot"></i><b>' + esc((OV_UC_KIND[it.kind] || "").replace(/^\S+\s/, "") + "「" + (it.title || "") + "」") + "</b>" +
+            (label ? '<span class="ov-ucpl" style="background:' + tone[0] + ";color:" + tone[1] + '">' + esc(label) + "</span>" : "") + "</a>";
+        }).join("") + "</div>"
+      : "";
+    var c = card.counts;
+    var cnt = c ? "（動画 " + c.video.done + "/" + c.video.total + "・Quiz " + c.quiz.done + "/" + c.quiz.total + (c.paper.total > 0 ? "・紙 " + c.paper.done + "/" + c.paper.total : "") + "）" : "";
+    var mat = (card.videos || []).map(function (v) {
+      return '<a class="ov-ucmi' + (v.watched ? " dn" : "") + '" data-ext="1" href="' + ovVideoHref(s, v) + '" target="_blank" rel="noopener"><span>' + (v.watched ? "✓" : "▶") + "</span><span class=\"ov-ucmt\">" + esc(v.title) + "</span></a>";
+    }).join("") + items.filter(function (it) { return it.kind !== "video"; }).map(function (it) {
+      return '<a class="ov-ucmi" data-ext="1" href="' + ovItemHref(it) + '" target="_blank" rel="noopener"><span>◆</span><span class="ov-ucmt">' + esc(it.title || "") + "</span></a>";
+    }).join("");
+    var locked = card.paperLocked != null ? card.paperLocked : (steps[4] && !pd(steps[4]) && steps[5] === "todo");
+    return '<div class="ov-ucc"><div class="ov-uch"><b>' + esc(u.code || u.unitId) + "</b>" +
+      (u.title ? "<span>" + esc(u.title) + "</span>" : "") +
+      (label ? '<span class="ov-ucpl" style="background:' + tone[0] + ";color:" + tone[1] + '">' + esc(label) + "</span>" : "") +
+      '</div><div class="ov-uclad">' + ladder + "</div>" + nextBox + needBox +
+      (locked ? '<div class="ov-uclock">🔒 紙テストは Quizマスター後に解禁されます</div>' : "") +
+      '<button type="button" class="ov-ucmb" data-ov-ucmat aria-expanded="false">教材一覧 ▾ ' + esc(cnt) + '</button>' +
+      '<div class="ov-ucml" hidden>' + (mat || '<div class="ov-uclock">教材の一覧は StudyApp で開けます</div>') + "</div></div>";
   }
   function ovOrd(k){var i=OV_ORDER.indexOf(k);return i<0?99:i;}
   var OV_CACHE_KEY='tdt_top_ov_v1';
@@ -1501,6 +1537,9 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     Array.prototype.forEach.call(document.querySelectorAll('[data-ov-f]'),function(b){
       if(b.tagName!=='BUTTON')return;
       b.onclick=function(){OV.filter=b.getAttribute('data-ov-f');renderTopOverview();};
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ov-uc-mat]'),function(b){
+      b.onclick=function(){var ml=b.nextElementSibling;if(!ml)return;ml.hidden=!ml.hidden;b.setAttribute('aria-expanded',ml.hidden?'false':'true');b.textContent=b.textContent.replace(/[▾▴]/,ml.hidden?'▾':'▴');requestAnimationFrame(ovDrawFrontiers);};
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ov-utog]'),function(b){
       b.onclick=function(){var k=b.getAttribute('data-ov-utog');OV.uopen[k]=!OV.uopen[k];renderTopOverview();};
