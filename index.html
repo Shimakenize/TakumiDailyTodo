@@ -317,9 +317,28 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 .ov-st.t-red{background:#FDECEC;color:#B71C1C}.ov-st.t-green{background:#E4F5EA;color:#186F3C}.ov-st.t-navy{background:#E8F1FD;color:#1C58C7}.ov-st.t-gold{background:#FEF5E4;color:#A66A08}.ov-st.t-gray{background:#F0EFEA;color:#6E6B64}
 .ov-sitem{border:1px solid #E5E2D9;background:#FAF9F5;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px;margin-bottom:7px}
 .ov-sgo{display:flex;align-items:center;justify-content:center;height:36px;border-radius:8px;background:var(--teal);color:#fff;font-size:12px;font-weight:900;text-decoration:none}
+/* 起動中オーバーレイ（REGALIA_ChkMatchSchedule と同構成: 初期表示から可視・スピナー＋進捗バー） */
+#boot-loading{position:fixed;inset:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:500;transition:opacity .22s ease}
+#boot-loading.hide{opacity:0;pointer-events:none}
+.boot-title{font-size:16px;font-weight:900;letter-spacing:.08em;color:#fff}
+.boot-spinner{width:34px;height:34px;border:3px solid rgba(127,209,199,.24);border-top-color:var(--mint);border-radius:50%;animation:spin .8s linear infinite}
+.boot-progress{width:min(240px,76vw);display:flex;flex-direction:column;align-items:center;gap:8px}
+.boot-progress-track{width:100%;height:6px;border-radius:99px;background:rgba(127,209,199,.22);overflow:hidden}
+.boot-progress-fill{height:100%;width:10%;background:var(--mint);border-radius:99px;transition:width .18s linear}
+.boot-phase{color:#C8D5E1;font-size:12px;font-weight:700;letter-spacing:.02em;text-align:center;min-height:1.3em}
 </style>
 </head>
 <body>
+<div id="boot-loading" aria-live="polite">
+  <div class="boot-title">TakumiDaily</div>
+  <div class="boot-spinner"></div>
+  <div class="boot-progress">
+    <div class="boot-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10">
+      <div class="boot-progress-fill" id="bootFill"></div>
+    </div>
+    <div class="boot-phase" id="bootPhase">起動中…</div>
+  </div>
+</div>
 <div class="app">
   <header>
     <div class="toprow"><span id="who">TAKUMI · 1年1組</span><span><span id="dismiss"></span><button type="button" class="tvbtn" id="tvDashBtn" title="SonyHome 外出先 Dashboard">TV</button></span></div>
@@ -345,7 +364,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.21.0';
+  var UI_BUILD='0.21.1';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"保健":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"技家":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -383,7 +402,25 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   }
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushLogs();});
   window.addEventListener('pagehide',flushLogs);
-  function bootMsg(t){var b=$('boot');if(b)b.textContent=t;}
+  function bootMsg(t){var b=$('boot');if(b)b.textContent=t;bootProgressSet(null,t);}
+  var _bpCur=10,_bpCap=22,_bpDone=false,_bpTimer=setInterval(function(){
+    if(_bpDone)return;
+    if(_bpCur<_bpCap){_bpCur=Math.min(_bpCap,_bpCur+1.2);var f=$('bootFill');if(f)f.style.width=_bpCur.toFixed(1)+'%';}
+  },220);
+  function bootProgressSet(pct,label,cap){
+    if(_bpDone)return;
+    if(typeof pct==='number'&&pct>_bpCur)_bpCur=pct;
+    if(typeof cap==='number'&&cap>_bpCap)_bpCap=cap;
+    var f=$('bootFill');if(f)f.style.width=Math.min(100,_bpCur).toFixed(1)+'%';
+    var tr=document.querySelector('#boot-loading .boot-progress-track');if(tr)tr.setAttribute('aria-valuenow',String(Math.round(_bpCur)));
+    if(label){var p=$('bootPhase');if(p)p.textContent=label;}
+  }
+  function bootOverlayDone(){
+    if(_bpDone)return;_bpDone=true;clearInterval(_bpTimer);
+    var f=$('bootFill');if(f)f.style.width='100%';
+    var ov=$('boot-loading');
+    if(ov){setTimeout(function(){ov.classList.add('hide');setTimeout(function(){if(ov.parentNode)ov.parentNode.removeChild(ov);},240);},140);}
+  }
   function renderDiag(){
     var el=$('diag');if(!el)return;
     el.textContent='診断ID '+SID+' · v'+APPV+'\n'+LOGS.map(function(r){return ('+'+(r.t/1000).toFixed(1)+'s ').padEnd(9)+r.step+(r.msg?' '+r.msg:'');}).join('\n');
@@ -1120,9 +1157,11 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     if(S.tab==='top')renderTopOverview();
     api('api/top_overview',fresh?{fresh:'1'}:{}).then(function(r){
       OV.data=r;OV.loading=false;OV.err='';ovSaveCache(r);
+      bootOverlayDone();
       if(S.tab==='top')renderTopOverview();
     }).catch(function(e){
       OV.loading=false;OV.err=e.message||'取得失敗';
+      bootOverlayDone();
       if(S.tab==='top')renderTopOverview();
     });
   }
@@ -1692,6 +1731,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     renderHeader();render();
   }
   function showFatal(msg){
+    bootOverlayDone();
     var html='初期化エラー: '+esc(msg)+'<br><button type="button" class="big ghost" id="reloadBtn" style="width:100%">再読み込み</button>';
     var b=$('boot');
     if(b)b.innerHTML=html;
@@ -1730,6 +1770,8 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
         var saved=loadSavedState(jstToday());
         if(saved)S.state=saved;
         startUi();
+        if(S.tab!=='top'||OV.data)bootOverlayDone();
+        else bootProgressSet(45,'全体ビューを読み込み中…',88);
         clog('cache_render','ver '+cache.ver+(saved?' +state':''));
       }
       var liffId='';try{liffId=localStorage.getItem('tdt_liff_id')||'';}catch(e){}
@@ -1743,10 +1785,11 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
       if(!liffId||DEV){bootMsg('サーバーに接続中…');liffId=(await cfgP).liff_id;}
       else cfgP.catch(function(e){clog('config_fail',e.message);});
       if(!DEV){
+        bootProgressSet(28,'LINE の準備中…',48);
         bootMsg('LINE の準備中…');
         await withTimeout(loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js'),20000,'LIFF SDK の読み込み');
         clog('sdk_ok');
-        if(!liffId){bootMsg('LIFF_ID が未設定です');clog('no_liff_id');return;}
+        if(!liffId){bootOverlayDone();bootMsg('LIFF_ID が未設定です');clog('no_liff_id');return;}
         var qs=location.search;
         clog('liff_init_start','code='+/[?&]code=/.test(qs)+' liff.state='+/liff\.state/.test(qs)+' ref='+(document.referrer||'').slice(0,60));
         await withTimeout(liff.init({liffId:liffId,withLoginOnExternalBrowser:true}),20000,'LINE の初期化 (liff.init)');
@@ -1762,12 +1805,14 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
         }
         clog('id_token_ok');
       }
+      bootProgressSet(56,'アカウントを確認中…',76);
       bootMsg('アカウントを確認中…');
       var today=jstToday();
       var bt=await bootWithRetry(today,cache);
       var me=bt.me;
       LOG_UID=me.user_id||LOG_UID;
       if(!me.access_granted){
+        bootOverlayDone();
         cacheClear();
         $('main').innerHTML='<div class="msg">'+(me.status==='rejected'?'このLINEアカウントでは利用できません。':esc(me.name||'')+' さん、家族の登録を待っています。<br>お父さんに通知しました。承認されたら開き直してください。')+'</div>';
         return;
@@ -1788,7 +1833,12 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
       if(!started)startUi();
       else{renderHeader();render();}
       if(S.tab==='ck'&&S.sel!==today)loadState();
-      if(S.tab==='top')loadTopOverview(false);
+      if(S.tab==='top'){
+        bootProgressSet(80,'全体ビューを読み込み中…',95);
+        loadTopOverview(false);
+      }else{
+        bootOverlayDone();
+      }
       if(S.tab==='td')loadTodos(true);
       setTimeout(showNews,400);
       clog('boot_done','total '+(Date.now()-T0)+'ms school '+(sc.school?'sent':'cached'));
