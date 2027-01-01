@@ -405,7 +405,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.24.5';
+  var UI_BUILD='0.24.6';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"保健":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"技家":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -1194,20 +1194,10 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
           :'')
         +'</div>';
     });
-    if(optItems.length){
-      var od=optItems.filter(function(t){return t.done;}).length,op=!!TD.optOpen;
-      // アコーディオン（既定は閉じる。2026-12-28 島田さん）。開閉は端末の画面の中だけで覚える
-      h+='<button type="button" id="optToggle" aria-expanded="'+op+'" style="display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:12px 14px;border:1px solid #CBD3DA;border-radius:10px;background:#fff;font-size:15px;font-weight:900;text-align:left">'
-        +'<span style="flex:1">時間があるなら進める事（'+od+'/'+optItems.length+'）<small style="font-weight:400;color:#6B7682"> やらなくてOK</small></span><span aria-hidden="true">'+(op?'▲':'▼')+'</span></button>';
-      if(op){
-        h+='<div class="note">やったぶんは「できた」に数えます。やらなくても未完了にはなりません。できるなら・やりたいなら進めてOK。理科・社会それぞれ、上から順番に進めます。</div>';
-        var grp='';
-        optItems.forEach(function(t,i){
-          if(t.group!==grp){grp=t.group;h+='<div class="note" style="font-weight:900;margin-top:6px">'+esc(grp)+'</div>';}
-          h+=rowH(t,i);
-        });
-      }
-    }
+    // 「時間があるなら進める事」は具体的な項目を持たず、文だけを出す（2027-01-02 島田さん）
+    h+='<div style="margin-top:14px;padding:12px 14px;border:1px solid #CBD3DA;border-radius:10px;background:#fff">'
+      +'<div style="font-size:15px;font-weight:900">時間があるなら進める事</div>'
+      +'<div class="note" style="margin:4px 0 0">翌日のやることリストから進める事</div></div>';
     h+='<div class="h">じぶんで追加（英語の宿題など）</div>'
       +'<div style="display:flex;gap:6px"><input id="ownTitle" maxlength="60" placeholder="例: 英語の宿題" style="flex:1;min-width:0;font-size:15px;padding:8px;border:1px solid #CBD3DA;border-radius:8px">'
       +'<button type="button" id="ownAdd" class="tag" style="padding:8px 14px;font-size:14px;background:#1F8A70;color:#fff;border-color:#1F8A70">追加</button></div>';
