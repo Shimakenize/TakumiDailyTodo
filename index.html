@@ -307,6 +307,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 .ov-leg i{display:inline-block;width:13px;height:3px;border-radius:2px;background:#DF8220;vertical-align:middle;margin-right:2px}
 .ov-card{background:#fff;border:1px solid #E5E2D9;border-radius:10px;overflow:hidden}
 .ov-sbar{background:#FBF9F4;border-bottom:1px solid #E5E2D9;padding:5px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.ov-sbar-btn{width:100%;border:0;border-bottom:1px solid #E5E2D9;cursor:pointer;font-family:inherit;text-align:left;color:inherit}.ov-sarr{font-style:normal;font-size:10px;color:var(--mute);margin-left:auto}
 .ov-sbar b{font-size:12px;font-weight:900}.ov-sbar span{font-size:9.5px;color:var(--sub)}
 .ov-wrap{position:relative;background:#fff}
 .ov-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
@@ -1043,20 +1044,21 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   }
   // やることの科目・Unit・種別（動画/補習動画/クイズ/ノック/復習テスト/紙テスト/単語帳）。主要5教科→副教科→その他の順で科目別に並べる（2027-01-01）
   var TD_SUBJ_ORDER=[
-    {k:'kok',l:'国語',cat:'主要5教科'},
-    {k:'sug',l:'数学',cat:'主要5教科'},
+    {k:'eiken',l:'英検',cat:''},
     {k:'eng',l:'英語',cat:'主要5教科'},
+    {k:'sug',l:'数学',cat:'主要5教科'},
+    {k:'kok',l:'国語',cat:'主要5教科'},
     {k:'rik',l:'理科',cat:'主要5教科'},
     {k:'sha',l:'社会',cat:'主要5教科'},
     {k:'ong',l:'音楽',cat:'副教科'},
     {k:'bij',l:'美術',cat:'副教科'},
-    {k:'hok',l:'保健',cat:'副教科'},
     {k:'gik',l:'技家',cat:'副教科'},
+    {k:'hok',l:'保健',cat:'副教科'},
     {k:'other',l:'その他',cat:''}
   ];
   function todoSubjectMeta(t){
     var u=String(t.url||''),ti=String(t.title||'');
-    if(/Simpleflashcard/i.test(u)||/英検|単語帳/.test(ti))return {k:'eiken',g:'eng',l:'英検'};
+    if(/Simpleflashcard/i.test(u)||/英検|単語帳/.test(ti))return {k:'eiken',g:'eiken',l:'英検'};
     if(/\/herewego1|[?&]subject=herewego/i.test(u)||/英語/.test(ti))return {k:'eng',g:'eng',l:'英語'};
     if(/\/rika1|[?&]subject=rika/i.test(u)||/理科|物理|化学|生物|地学/.test(ti))return {k:'rik',g:'rik',l:'理科'};
     if(/\/shakai1|[?&]subject=shakai/i.test(u)||/社会|地理|歴史|公民/.test(ti))return {k:'sha',g:'sha',l:'社会'};
@@ -1326,7 +1328,10 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     location.href=DASHBOARD_URL;
   }
   // ---- TOP 全体ビュー（2027-01-01 段階1: 読み取り専用・StudyApp apiTopOverview）----
-  var OV={data:null,loading:false,err:'',filter:'all',open:{}};
+  var OV={data:null,loading:false,err:'',filter:'all',open:{},secClosed:{}};
+  // 科目の並び順（2027-01-02 島田さん指定: 英検→英語・数学・国語・理科・社会→音楽・美術・技術家庭・保健体育）
+  var OV_ORDER=['eiken','eng','sug','kok','rik','sha','ong','bij','gik','hok'];
+  function ovOrd(k){var i=OV_ORDER.indexOf(k);return i<0?99:i;}
   var OV_CACHE_KEY='tdt_top_ov_v1';
   var OV_STEPS=['一通り','誤答','全問','復習','Quiz完','紙実施','紙誤答','紙完'];
   var OV_STYLE={kok:['国','#7B2D26'],sug:['数','#673AB7'],eng:['E','#1E88E5'],rik:['理','#37474F'],sha:['社','#795548'],ong:['音','#8E24AA'],bij:['美','#8D6E63'],hok:['保','#00838F'],gik:['技','#558B2F']};
@@ -1394,7 +1399,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     var eiken=(d.daily&&d.daily.eiken)||{done:false,estMin:15,url:'https://shimakenize.github.io/Simpleflashcard-pages/'};
     var sh='<div class="ov-grid ov-sh"><div></div>'+OV_STEPS.map(function(s,i){return '<div class="'+(i===5?'psep':'')+'">'+(i+1)+'<br>'+s+'</div>';}).join('')+'<div>状況</div></div>';
     function groupHtml(gid,title,subText,groupKey){
-      var subs=(d.subjects||[]).filter(function(s){return s.group===groupKey;});
+      var subs=(d.subjects||[]).filter(function(s){return s.group===groupKey;}).sort(function(a,b){return ovOrd(a.key)-ovOrd(b.key);});
       var body=subs.map(function(s){
         var st=OV_STYLE[s.key]||[s.name.slice(0,1),'#55636F'];
         var units=(s.units||[]).filter(function(u){
@@ -1443,7 +1448,8 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
         }
         return '<div class="ov-sb"><button type="button" class="ov-sbh" data-ov-tog="'+esc(s.key)+'"><span class="ov-ico" style="background:'+st[1]+'">'+st[0]+'</span><span class="ov-sn">'+esc(s.name)+'</span>'+((s.units||[]).length?'<span class="ov-sc">'+s.units.length+' Unit</span>':'')+'<span class="ov-sr">'+badges+((s.units||[]).length?'<span style="font-size:9px;color:var(--mute)">'+(isOpen?'▲':'▼')+'</span>':'')+'</span></button>'+rowsHtml+'</div>';
       }).join('')||'<div class="ov-emp" style="padding:10px;text-align:center">該当なし</div>';
-      return '<section class="ov-card"><div class="ov-sbar"><b>'+esc(title)+'</b><span>'+esc(subText)+'</span></div><div class="ov-wrap" data-ov-wrap="'+gid+'"><svg class="ov-svg" data-ov-svg="'+gid+'"></svg>'+sh+body+'</div></section>';
+      var sc=!!OV.secClosed[gid];
+      return '<section class="ov-card"><button type="button" class="ov-sbar ov-sbar-btn" data-ov-sec="'+gid+'" aria-expanded="'+(sc?'false':'true')+'"><b>'+esc(title)+'</b><span>'+esc(subText)+'</span><i class="ov-sarr" aria-hidden="true">'+(sc?'▼':'▲')+'</i></button>'+(sc?'':'<div class="ov-wrap" data-ov-wrap="'+gid+'"><svg class="ov-svg" data-ov-svg="'+gid+'"></svg>'+sh+body+'</div>')+'</section>';
     }
     var provTxt=d.term&&d.term.provisional?'日程未確定(暫定)':'';
     var warnHtml=OV.err?'<div class="note" style="background:#FFF3D6;color:#6E4A00;border-radius:6px;padding:4px 8px">更新失敗（前回表示: '+esc((d.updatedAt||'').slice(11,16))+'）</div>':'';
@@ -1458,11 +1464,14 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
         '<button type="button" class="ov-chip week'+(OV.filter==='week'?' on':'')+'" data-ov-f="week">◆7日以内 '+counts.within7d+'</button>'+
       '</div><div class="ov-leg"><span><i></i>進捗ライン</span>'+(provTxt?'<span>'+provTxt+'</span>':'')+'</div></div>'+
       groupHtml('core','主要5教科','◆7日以内＝今日〜6日後','core')+
-      groupHtml('sub','実技4教科','音楽・美術・保健体育・技術家庭','sub');
+      groupHtml('sub','副教科4教科','音楽・美術・技術家庭・保健体育','sub');
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-ov-f]'),function(b){
       if(b.tagName!=='BUTTON')return;
       b.onclick=function(){OV.filter=b.getAttribute('data-ov-f');renderTopOverview();};
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ov-sec]'),function(b){
+      b.onclick=function(){var k=b.getAttribute('data-ov-sec');OV.secClosed[k]=!OV.secClosed[k];renderTopOverview();};
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ov-tog]'),function(b){
       b.onclick=function(){if(OV.filter!=='all')return;var k=b.getAttribute('data-ov-tog');OV.open[k]=(OV.open[k]===false);renderTopOverview();};
