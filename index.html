@@ -102,6 +102,8 @@ main.busy button.pressed::after{content:'';display:inline-block;width:10px;heigh
 .td-sgh .sg-est.ok{color:#1C6436;background:#ECFDF5;border-color:#A7F3D0}
 .td-sgh .sg-cnt{font-size:12px;font-weight:900;color:#B25A00;white-space:nowrap}
 .td-sgh .sg-cnt.ok{color:#1C6436}
+.td-done-tg{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;border:1px solid #CBD3DA;border-radius:8px;background:#EEF2F6;color:#55636F;font-size:12px;font-weight:800;text-align:left;cursor:pointer}
+.td-done-tg .dg-arr{font-size:11px;color:#6B7682}
 .td-sum{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:7px 10px;border-radius:9px;background:#fff;border:1px solid #CBD3DA;margin:4px 0 6px;font-size:13px;font-weight:900}
 .td-sum .ts-left{color:#B25A00}
 .td-sum .ts-left.ok{color:#1C6436}
@@ -1168,9 +1170,13 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     TD_SUBJ_ORDER.forEach(function(def){
       var list=buckets[def.k];
       if(!list||!list.length)return;
+      var activeList=list.filter(function(x){return !x.t.done;});
+      var doneList=list.filter(function(x){return !!x.t.done;});
       var gLeft=list.filter(function(x){return !x.t.done&&!x.t.carried_to;}).length;
       var gTotEst=0,gLeftEst=0;
       list.forEach(function(x){var m=todoEstMin(x.t);gTotEst+=m;if(!x.t.done&&!x.t.carried_to)gLeftEst+=m;});
+      var doneKey=d+':'+def.k;
+      var doneOpen=!!(TD.doneOpen&&TD.doneOpen[doneKey]);
       h+='<div class="td-sgrp td-s-'+def.k+'"><div class="td-sgh">'
         +'<span class="sg-name">'+esc(def.l)+'</span>'
         +(def.cat?'<span class="sg-cat">'+esc(def.cat)+'</span>':'')
@@ -1179,7 +1185,13 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
         +'<span class="sg-cnt'+(gLeft?'':' ok')+'">'+(gLeft?'あと '+gLeft+' 件':'✓ 完了')+'</span>'
         +'</span>'
         +'</div>'
-        +list.map(function(x){return rowH(x.t,x.i);}).join('')
+        +activeList.map(function(x){return rowH(x.t,x.i);}).join('')
+        +(doneList.length
+          ?'<button type="button" class="td-done-tg" data-done-tg="'+esc(doneKey)+'" aria-expanded="'+doneOpen+'">'
+            +'<span>✓ 完了済み（'+doneList.length+'件）</span>'
+            +'<span class="dg-arr" aria-hidden="true">'+(doneOpen?'▲':'▼')+'</span></button>'
+            +(doneOpen?doneList.map(function(x){return rowH(x.t,x.i);}).join(''):'')
+          :'')
         +'</div>';
     });
     if(optItems.length){
@@ -1260,6 +1272,14 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     });
     if($('reqToggle'))$('reqToggle').onclick=function(){TD.reqOpen=!TD.reqOpen;renderTodos();};
     if($('optToggle'))$('optToggle').onclick=function(){TD.optOpen=!TD.optOpen;renderTodos();};
+    Array.prototype.forEach.call(document.querySelectorAll('[data-done-tg]'),function(b){
+      b.onclick=function(){
+        var k=b.getAttribute('data-done-tg');
+        TD.doneOpen=TD.doneOpen||{};
+        TD.doneOpen[k]=!TD.doneOpen[k];
+        renderTodos();
+      };
+    });
     $('ownAdd').onclick=function(){var v=$('ownTitle').value.trim();if(!v)return;if(!press($('ownAdd'),'追加中'))return;act('api/todo_own_add',{date:d,title:v});};
     Array.prototype.forEach.call(document.querySelectorAll('[data-kind]'),function(b){
       b.onclick=function(){TD.min=$('entMin').value;if($('entMemo'))TD.memo=$('entMemo').value;TD.kind=b.getAttribute('data-kind');renderTodos();};
