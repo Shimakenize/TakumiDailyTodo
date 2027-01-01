@@ -307,7 +307,18 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 .ov-leg i{display:inline-block;width:13px;height:3px;border-radius:2px;background:#DF8220;vertical-align:middle;margin-right:2px}
 .ov-card{background:#fff;border:1px solid #E5E2D9;border-radius:10px;overflow:hidden}
 .ov-sbar{background:#FBF9F4;border-bottom:1px solid #E5E2D9;padding:5px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.ov-sbar-btn{width:100%;border:0;border-bottom:1px solid #E5E2D9;cursor:pointer;font-family:inherit;text-align:left;color:inherit}.ov-sarr{font-style:normal;font-size:10px;color:var(--mute);margin-left:auto}
+.ov-sbar-btn{width:100%;border:0;border-bottom:1px solid #E5E2D9;cursor:pointer;font-family:inherit;text-align:left;color:inherit}.ov-uarr{font-style:normal;font-size:9px;color:var(--mute);margin-right:2px}
+.ov-ucwrap{padding:4px 8px 8px;background:#FBFAF6;border-bottom:1px solid #E5E2D9}
+.ov-ucard{background:#fff;border:1px solid #E5E2D9;border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;gap:6px}
+.ov-uch{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px}.ov-uch span:not(.ov-st){font-size:10px;color:var(--sub)}
+.ov-ucl8{display:flex;gap:2px}.ov-ucs{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.ov-ucs .ov-dot{width:19px;height:19px}
+.ov-ucl{font-size:7.5px;color:var(--sub);text-align:center;line-height:1.1}
+.ov-ucb{width:auto!important;text-align:left!important;font-size:12px!important;padding:5px 8px!important;white-space:normal!important}
+.ov-ucbox{border:1px solid #E5E2D9;border-radius:7px;padding:5px 6px;display:flex;flex-direction:column;gap:4px}.ov-ucbh{font-size:10px;font-weight:800;color:var(--sub)}
+.ov-uci{display:flex;align-items:center;gap:5px;border:1px solid #E5E2D9;border-radius:6px;padding:4px 6px;text-decoration:none;color:var(--ink);font-size:11px}.ov-uci.dn{opacity:.55}
+.ov-uck{font-weight:800;white-space:nowrap}.ov-uct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ov-uce{font-size:9.5px;color:var(--sub);white-space:nowrap}
+.ov-ucn{font-size:10px;color:var(--sub)}.ov-ucopen{font-size:11px;font-weight:700;color:#2563eb;text-decoration:none;align-self:flex-end}
+.ov-sarr{font-style:normal;font-size:10px;color:var(--mute);margin-left:auto}
 .ov-sbar b{font-size:12px;font-weight:900}.ov-sbar span{font-size:9.5px;color:var(--sub)}
 .ov-wrap{position:relative;background:#fff}
 .ov-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
@@ -1328,9 +1339,29 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     location.href=DASHBOARD_URL;
   }
   // ---- TOP 全体ビュー（2027-01-01 段階1: 読み取り専用・StudyApp apiTopOverview）----
-  var OV={data:null,loading:false,err:'',filter:'all',open:{},secClosed:{}};
+  var OV={data:null,loading:false,err:'',filter:'all',open:{},secClosed:{},uopen:{}};
   // 科目の並び順（2027-01-02 島田さん指定: 英検→英語・数学・国語・理科・社会→音楽・美術・技術家庭・保健体育）
   var OV_ORDER=['eiken','eng','sug','kok','rik','sha','ong','bij','gik','hok'];
+  var OV_KIND={video:'▶ 動画',quiz:'◆ クイズ',review:'★ 復習テスト',paperwrong:'■ 紙の誤答'};
+  var ESA_BASE='https://english-study-app-ashen.vercel.app';
+  // Unit を開いたときのカード（StudyApp の Unit カード相当: 段階・状況・やること）。TOP のデータから組み立てる
+  function ovUnitCard(s,u,items){
+    var steps=u.steps||[];
+    var LAB=['一通り','誤答つぶし','全問正解','復習','Quizマスター','紙 実施','紙 誤答つぶし','紙 完了'];
+    var ladder=steps.map(function(stp,i){var dn=stp==='done'||stp==='ok'||stp==='gold';return '<div class="ov-ucs"><span class="ov-dot s-'+esc(stp)+'">'+(dn?'✓':(i+1))+'</span><span class="ov-ucl">'+LAB[i]+'</span></div>';}).join('');
+    var locked=steps[4]&&!(steps[4]==='done'||steps[4]==='ok'||steps[4]==='gold')&&steps[5]==='todo';
+    var rows=items.map(function(it){
+      var td=(it.tags||[]).indexOf('today')>=0;
+      var href=/^https?:/.test(it.url||'')?it.url:ESA_BASE+(it.url||'/');
+      return '<a class="ov-uci'+(it.state==='done'?' dn':'')+'" data-ext="1" href="'+esc(extUrl(href))+'" target="_blank" rel="noopener"><span class="ov-uck">'+esc(OV_KIND[it.kind]||'')+'</span><span class="ov-uct">'+esc(it.title||'')+'</span>'+(it.estMin?'<span class="ov-uce">'+it.estMin+'分</span>':'')+'<span class="ov-pill '+(td?'today':'week')+'">'+(td?'★今日':'◆7日以内')+'</span></a>';
+    }).join('');
+    return '<div class="ov-ucard"><div class="ov-uch"><b>'+esc(u.code||u.unitId)+'</b>'+(u.title?'<span>'+esc(u.title)+'</span>':'')+(u.statusText?'<span class="ov-st t-'+esc(u.tone||'gray')+'" style="width:auto;padding:2px 7px">'+esc(u.statusText)+'</span>':'')+'</div>'+
+      '<div class="ov-ucl8">'+ladder+'</div>'+
+      (u.statusText?'<div class="ov-ucb ov-st t-'+esc(u.tone||'gray')+'">'+esc(u.statusText)+'</div>':'')+
+      '<div class="ov-ucbox"><div class="ov-ucbh">やること（'+items.length+'件）</div>'+(rows||'<div class="ov-ucn">いまやることはありません</div>')+'</div>'+
+      (locked?'<div class="ov-ucn">🔒 紙テストは Quizマスター後に解禁されます</div>':'')+
+      '<a class="ov-ucopen" data-ext="1" href="'+esc(extUrl(ESA_BASE+'/'))+'" target="_blank" rel="noopener">'+esc(s.name||'')+'のページで教材一覧を開く ›</a></div>';
+  }
   function ovOrd(k){var i=OV_ORDER.indexOf(k);return i<0?99:i;}
   var OV_CACHE_KEY='tdt_top_ov_v1';
   var OV_STEPS=['一通り','誤答','全問','復習','Quiz完','紙実施','紙誤答','紙完'];
@@ -1442,8 +1473,9 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
                 '<button type="button" class="ov-hit"'+dataAttr+'><span class="ov-dot s-'+esc(stp)+mCls+'"'+(idx===u.frontierStep?' data-ov-f="1"':'')+'>'+sym+'</span></button></div>';
             }).join('');
             var rowPick=items.length?' data-ov-pick="'+esc(s.key+'|'+u.unitId+'|-1')+'"':' disabled aria-disabled="true"';
-            return '<div class="'+rCls+'"><button type="button" class="ov-un"'+rowPick+'><span class="ov-uc">'+esc(u.code)+'</span><span class="ov-us">'+esc(u.title)+'</span></button>'+cells+
-              '<button type="button" class="ov-st t-'+esc(u.tone||'gray')+'"'+rowPick+'>'+esc(u.statusText||'')+'</button></div>';
+            var uk=s.key+':'+u.unitId,uo=!!OV.uopen[uk];
+            return '<div class="'+rCls+'"><button type="button" class="ov-un" data-ov-utog="'+esc(uk)+'" aria-expanded="'+uo+'"><span class="ov-uc"><i class="ov-uarr" aria-hidden="true">'+(uo?'▾':'▸')+'</i>'+esc(u.code)+'</span><span class="ov-us">'+esc(u.title)+'</span></button>'+cells+
+              '<button type="button" class="ov-st t-'+esc(u.tone||'gray')+'"'+rowPick+'>'+esc(u.statusText||'')+'</button></div>'+(uo?'<div class="ov-ucwrap">'+ovUnitCard(s,u,items)+'</div>':'');
           }).join('');
         }
         return '<div class="ov-sb"><button type="button" class="ov-sbh" data-ov-tog="'+esc(s.key)+'"><span class="ov-ico" style="background:'+st[1]+'">'+st[0]+'</span><span class="ov-sn">'+esc(s.name)+'</span>'+((s.units||[]).length?'<span class="ov-sc">'+s.units.length+' Unit</span>':'')+'<span class="ov-sr">'+badges+((s.units||[]).length?'<span style="font-size:9px;color:var(--mute)">'+(isOpen?'▲':'▼')+'</span>':'')+'</span></button>'+rowsHtml+'</div>';
@@ -1469,6 +1501,9 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     Array.prototype.forEach.call(document.querySelectorAll('[data-ov-f]'),function(b){
       if(b.tagName!=='BUTTON')return;
       b.onclick=function(){OV.filter=b.getAttribute('data-ov-f');renderTopOverview();};
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ov-utog]'),function(b){
+      b.onclick=function(){var k=b.getAttribute('data-ov-utog');OV.uopen[k]=!OV.uopen[k];renderTopOverview();};
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ov-sec]'),function(b){
       b.onclick=function(){var k=b.getAttribute('data-ov-sec');OV.secClosed[k]=!OV.secClosed[k];renderTopOverview();};
