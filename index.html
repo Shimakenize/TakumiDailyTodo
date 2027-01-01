@@ -326,6 +326,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 .boot-progress-track{width:100%;height:6px;border-radius:99px;background:rgba(127,209,199,.22);overflow:hidden}
 .boot-progress-fill{height:100%;width:10%;background:var(--mint);border-radius:99px;transition:width .18s linear}
 .boot-phase{color:#C8D5E1;font-size:12px;font-weight:700;letter-spacing:.02em;text-align:center;min-height:1.3em}
+.admbadge{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 4px;border-radius:999px;background:#C83232;color:#fff;font-size:9.5px;font-weight:900;margin-left:4px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -341,7 +342,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 </div>
 <div class="app">
   <header>
-    <div class="toprow"><span id="who">TAKUMI · 1年1組</span><span><span id="dismiss"></span><button type="button" class="tvbtn" id="tvDashBtn" title="SonyHome 外出先 Dashboard">TV</button></span></div>
+    <div class="toprow"><span id="who">TAKUMI · 1年1組</span><span><span id="dismiss"></span><button type="button" class="tvbtn" id="adminBtn" hidden title="管理者 承認・確認" style="margin-right:4px">承認<span id="adminBadge" class="admbadge" hidden></span></button><button type="button" class="tvbtn" id="tvDashBtn" title="SonyHome 外出先 Dashboard">TV</button></span></div>
     <div class="seg" id="tabs">
       <button type="button" data-tab="top">TOP 全体</button>
       <button type="button" data-tab="td">やること</button>
@@ -364,7 +365,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
 (function(){
   var CONFIG_URL='https://script.google.com/macros/s/AKfycbz5CbyoyJLffe1sB-ANP66I3nyZYV78LhFGhYDhFUR6mYxtNdSHGYyijnwKZtecuEZL4A/exec';
   // 画面の版。GAS の APP_VERSION と違えば（開きっぱなしの古い画面）1回だけ読み込み直す
-  var UI_BUILD='0.22.1';
+  var UI_BUILD='0.23.0';
   var DEV=new URLSearchParams(location.search).get('dev')||'';
   var COLORS={"英語":["#DCE8FB","#1D4E9E"],"数学":["#FCE4CF","#8F430A"],"国語":["#F8DDE1","#952237"],"理科":["#D8EFE0","#1C6436"],"社会":["#F5EBC4","#6E5200"],"体育":["#D3EEEE","#0B5E5E"],"保健":["#D3EEEE","#0B5E5E"],"音楽":["#EAE0F7","#55298A"],"美術":["#F7DEEE","#86245F"],"音美":["#EEEAF4","#4E3F66"],"技術":["#E3E7EC","#334050"],"家庭":["#E3E7EC","#334050"],"技家":["#E3E7EC","#334050"],"行事":["#FFF0D9","#7A4300"],"授業なし":["#F1F3F5","#8A96A1"]};
   var MARKS=['①','②','③','④','⑤','⑥'];
@@ -748,10 +749,103 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   }
   function openFamily(){S.tab='fam';renderHeader();renderFamily();api('api/users').then(function(r){S.users=r.users;if(S.tab==='fam')renderFamily();}).catch(function(e){toast(e.message);});}
 
+  // ---- 管理者 承認・確認メニュー（段階3a: 親・オーナーのみ表示、生徒には非表示） ----
+  var ADM={data:null,loading:false};
+  function updateAdminBadge(){
+    var b=$('adminBadge');if(!b)return;
+    var n=(ADM.data&&ADM.data.pendingCount)||0;
+    b.hidden=!n;b.textContent=n>9?'9+':String(n);
+  }
+  function loadAdminInbox(silent){
+    if(S.role!=='owner'&&S.role!=='parent')return;
+    ADM.loading=true;if(!silent&&S.tab==='adm')renderAdminInbox();
+    api('api/admin_inbox').then(function(r){
+      ADM.data=r;ADM.loading=false;updateAdminBadge();
+      if(S.tab==='adm')renderAdminInbox();
+    }).catch(function(e){
+      ADM.loading=false;
+      if(!silent&&S.tab==='adm')$('main').innerHTML='<div class="card"><div class="note" style="color:#B42318">読み込み失敗: '+esc(e.message)+'</div></div>';
+    });
+  }
+  function openAdminInbox(){
+    if(S.role!=='owner'&&S.role!=='parent')return;
+    S.tab='adm';renderHeader();renderAdminInbox();loadAdminInbox(false);
+  }
+  function renderAdminInbox(){
+    var h='<div class="h">承認・確認（管理者）</div>';
+    if(ADM.loading&&!ADM.data){$('main').innerHTML=h+'<div class="card"><div class="note">読み込み中…</div></div>';return;}
+    var d=ADM.data||{pendingEnt:[],pendingRedo:[],pendingQuiz:[],schedulerMeta:{}};
+    h+='<div class="h">娯楽時間の申請（'+d.pendingEnt.length+'件）</div>';
+    if(!d.pendingEnt.length){h+='<div class="card"><div class="note">承認待ちはありません</div></div>';}
+    else{
+      d.pendingEnt.forEach(function(q){
+        var dt=new Date(q.at||0),ts=(dt.getMonth()+1)+'/'+dt.getDate()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
+        h+='<div class="card" style="margin-bottom:8px"><div style="font-weight:700">'+esc(q.kind)+(q.memo?'（'+esc(q.memo)+'）':'')+' '+esc(q.minutes)+'分</div>'
+          +'<div class="note">'+esc(q.byName||'Takumi')+' · '+esc(ts)+'</div>'
+          +'<div style="display:flex;gap:8px;margin-top:8px">'
+          +'<button type="button" class="tag" data-adm-ent="approved" data-id="'+esc(q.id)+'" style="background:#1F8A70;color:#fff;padding:8px 14px">承認</button>'
+          +'<button type="button" class="tag" data-adm-ent="rejected" data-id="'+esc(q.id)+'" style="background:#B42318;color:#fff;padding:8px 14px">却下</button>'
+          +'</div></div>';
+      });
+    }
+    h+='<div class="h">やり直し確認（'+d.pendingRedo.length+'件）</div>';
+    if(!d.pendingRedo.length){h+='<div class="card"><div class="note">確認待ちはありません</div></div>';}
+    else{
+      d.pendingRedo.forEach(function(r){
+        h+='<div class="card" style="margin-bottom:8px"><div style="font-weight:700">'+esc(r.title||r.key)+'</div>'
+          +'<div class="note">'+esc(r.reason||'')+(r.detail?' — '+esc(r.detail):'')+'</div>'
+          +'<div style="margin-top:8px"><button type="button" class="tag" data-adm-redo="'+esc(r.id)+'" style="background:#1F8A70;color:#fff;padding:8px 14px">誤判定として承認（完了にする）</button></div></div>';
+      });
+    }
+    h+='<div class="h">Quiz 分析の判断（'+d.pendingQuiz.length+'件）</div>';
+    if(!d.pendingQuiz.length){h+='<div class="card"><div class="note">判断待ちはありません</div></div>';}
+    else{
+      var recL={'1':'①','2':'②','3':'③'};
+      d.pendingQuiz.forEach(function(q){
+        h+='<div class="card" style="margin-bottom:8px"><div style="font-weight:700">'+esc(q.title||q.unit)+' <span class="note">推奨 '+(recL[q.recommended]||q.recommended)+'</span></div>'
+          +'<div class="note" style="white-space:pre-wrap;margin-top:4px">'+esc(q.summary||'')+'</div>'
+          +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'
+          +'<button type="button" class="tag" data-adm-quiz="1" data-id="'+esc(q.id)+'" style="padding:7px 10px">① 動画＋追加</button>'
+          +'<button type="button" class="tag" data-adm-quiz="2" data-id="'+esc(q.id)+'" style="padding:7px 10px">② Quiz再作成</button>'
+          +'<button type="button" class="tag" data-adm-quiz="3" data-id="'+esc(q.id)+'" style="padding:7px 10px">③ 何もしない</button>'
+          +'</div></div>';
+      });
+    }
+    var m=d.schedulerMeta||{};
+    h+='<div class="h">スケジューラ同期状況</div><div class="card"><div class="note">'
+      +'版: '+esc(m.planVer||'-')+' / 期間: '+esc(m.startDate||'-')+'（'+esc(m.days||0)+'日・'+esc(m.itemCount||0)+'件）<br>'
+      +'最終同期: '+esc(m.syncedAt||'-')+'</div></div>';
+    $('main').innerHTML=h;
+    Array.prototype.forEach.call($('main').querySelectorAll('[data-adm-ent]'),function(b){
+      b.onclick=function(){
+        b.disabled=true;
+        api('api/ent_decide',{id:b.getAttribute('data-id'),decision:b.getAttribute('data-adm-ent'),date:S.sel||jstToday()})
+          .then(function(){toast('反映しました');loadAdminInbox(false);})
+          .catch(function(e){b.disabled=false;toast(e.message);});
+      };
+    });
+    Array.prototype.forEach.call($('main').querySelectorAll('[data-adm-redo]'),function(b){
+      b.onclick=function(){
+        b.disabled=true;
+        api('api/redo_approve',{redoId:b.getAttribute('data-adm-redo')})
+          .then(function(){toast('承認しました');loadAdminInbox(false);})
+          .catch(function(e){b.disabled=false;toast(e.message);});
+      };
+    });
+    Array.prototype.forEach.call($('main').querySelectorAll('[data-adm-quiz]'),function(b){
+      b.onclick=function(){
+        b.disabled=true;
+        api('api/quiz_decide',{id:b.getAttribute('data-id'),choice:b.getAttribute('data-adm-quiz')})
+          .then(function(){toast('判断を記録しました');loadAdminInbox(false);})
+          .catch(function(e){b.disabled=false;toast(e.message);});
+      };
+    });
+  }
+
   // ---- ヘッダー ----
   function renderHeader(){
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===S.tab);});
-    var showNav=S.tab!=='top';
+    var showNav=S.tab!=='top'&&S.tab!=='adm'&&S.tab!=='fam';
     var dn=document.querySelector('.daynav');if(dn)dn.style.display=showNav?'':'none';
     if($('week'))$('week').style.display=showNav?'':'none';
     if(!showNav)return;
@@ -892,7 +986,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     var dt=new Date(q.at),st=q.status==='pending'?['申請中','#B25A00','#FFF4E5']:q.status==='rejected'?['却下','#B42318','#FEF0EF']:['承認済み','#1C6436','#E8F6EE'];
     return '<div style="display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap"><span class="tag" style="color:'+st[1]+';background:'+st[2]+';border-color:'+st[1]+';font-weight:900">'+st[0]+'</span>'
       +'<span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+esc(q.kind)+(q.memo?'（'+esc(q.memo)+'）':'')+' '+q.minutes+'分</span>'
-      +((S.role==='owner'&&q.status==='pending')?'<button type="button" class="tag" data-dec="approved" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#1F8A70;color:#fff;border-color:#1F8A70">承認</button><button type="button" class="tag" data-dec="rejected" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#fff;color:#B42318;border-color:#B42318">却下</button>':'')
+      +(((S.role==='owner'||S.role==='parent')&&q.status==='pending')?'<button type="button" class="tag" data-dec="approved" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#1F8A70;color:#fff;border-color:#1F8A70">承認</button><button type="button" class="tag" data-dec="rejected" data-rid="'+esc(q.id)+'" style="padding:5px 10px;background:#fff;color:#B42318;border-color:#B42318">却下</button>':'')
       +'</div>';
   }
   function reqHtml(){
@@ -1692,12 +1786,13 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   function onOrient(){if(S.tab==='top')requestAnimationFrame(ovDrawFrontiers);var cur=isLandscape();if(cur===_lastLand)return;_lastLand=cur;if(S.tab==='sc')renderSchedule();else syncLand();}
   window.addEventListener('resize',onOrient);
   window.addEventListener('orientationchange',function(){setTimeout(onOrient,120);});
-  function render(){syncLand();if(S.tab==='top')renderTopOverview();else if(S.tab==='td')renderTodos();else if(S.tab==='sc')renderSchedule();else if(S.tab==='tt')renderTimetable();else if(S.tab==='fam')renderFamily();else if(S.tab==='db')renderDashboard();else renderTopOverview();}
+  function render(){syncLand();if(S.tab==='top')renderTopOverview();else if(S.tab==='td')renderTodos();else if(S.tab==='sc')renderSchedule();else if(S.tab==='tt')renderTimetable();else if(S.tab==='fam')renderFamily();else if(S.tab==='adm')renderAdminInbox();else if(S.tab==='db')renderDashboard();else renderTopOverview();}
 
   $('prev').onclick=function(){go(addDays(S.sel,S.tab==='tt'?-7:-1));};
   $('next').onclick=function(){go(addDays(S.sel,S.tab==='tt'?7:1));};
   $('todayBtn').onclick=function(){if(S.base)go(S.base);};
   if($('tvDashBtn'))$('tvDashBtn').onclick=openDashboard;
+  if($('adminBtn'))$('adminBtn').onclick=openAdminInbox;
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){S.tab=b.getAttribute('data-tab');renderHeader();render();if(S.tab==='top')loadTopOverview(false);if(S.tab==='td')loadTodos(true);if(S.tab==='ck')loadState();if(S.tab==='db')openDashboard();};});
 
   // ---- 起動 ----
@@ -1719,6 +1814,9 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   function applyRole(role){
     S.role=role||'';
     if(S.role==='owner'){$('famlink').hidden=false;$('famlink').onclick=openFamily;}
+    var isPar=S.role==='owner'||S.role==='parent';
+    if($('adminBtn'))$('adminBtn').hidden=!isPar;
+    if(isPar)setTimeout(function(){loadAdminInbox(true);},600);
   }
   var started=false;
   function startUi(){
