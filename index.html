@@ -1362,7 +1362,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     var LAB = ["一通り", "誤答つぶし", "全問正解", "復習", "Quizマスター", "紙 実施", "紙 誤答つぶし", "紙 完了"];
     var pd = function (x) { return x === "done" || x === "ok" || x === "gold"; };
     var ladder = steps.map(function (stp, i) {
-      return '<div class="ov-ucs"><span class="ov-dot s-' + esc(stp) + '">' + (pd(stp) ? "✓" : i + 1) + '</span><span class="ov-ucl">' + LAB[i] + "</span></div>";
+      return '<div class="ov-uc-s"><span class="ov-dot s-' + esc(stp) + '">' + (pd(stp) ? "✓" : i + 1) + '</span><span class="ov-uc-l">' + LAB[i] + "</span></div>";
     }).join("");
     var isQ = function (it) { return it.kind === "quiz" || it.kind === "review" || it.kind === "paperwrong"; };
     var todayFirst = items.slice().sort(function (a, b) { return ((b.tags || []).indexOf("today") >= 0 ? 1 : 0) - ((a.tags || []).indexOf("today") >= 0 ? 1 : 0); });
@@ -1371,32 +1371,32 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
     var head2 = (wr != null && wr > 0 && u.tone === "red") ? "誤答が あと" + wr + "問" : (label || "");
     var detail = first ? "「" + (first.title || "") + "」" + (first.kind === "video" ? "を見る" : "をもう一度解く") : "";
     var nextBox = head2
-      ? '<div class="ov-ucnx" style="background:' + tone[0] + ";color:" + tone[1] + '"><div class="ov-ucnxt"><b>' + esc(head2) + "</b>" +
+      ? '<div class="ov-uc-nx" style="background:' + tone[0] + ";color:" + tone[1] + '"><div class="ov-uc-nxt"><b>' + esc(head2) + "</b>" +
         (detail ? "<span>" + esc(detail) + "</span>" : "") + "</div>" +
-        (items.length ? '<span class="ov-uctodo">やること ' + items.length + "件</span>" : "") + "</div>"
+        (items.length ? '<span class="ov-uc-todo">やること ' + items.length + "件</span>" : "") + "</div>"
       : "";
     var needs = items.filter(function (it) { return isQ(it) && it.stepIndex <= 2; });
     var needBox = needs.length
-      ? '<div class="ov-ucnd"><div class="ov-ucndh">全問正解までに必要なこと（' + needs.length + "件）</div>" + needs.map(function (it) {
-          return '<a class="ov-ucndi" data-ext="1" href="' + ovItemHref(it) + '" target="_blank" rel="noopener"><i class="ov-ucdot"></i><b>' + esc((OV_UC_KIND[it.kind] || "").replace(/^\S+\s/, "") + "「" + (it.title || "") + "」") + "</b>" +
-            (label ? '<span class="ov-ucpl" style="background:' + tone[0] + ";color:" + tone[1] + '">' + esc(label) + "</span>" : "") + "</a>";
+      ? '<div class="ov-uc-nd"><div class="ov-uc-ndh">全問正解までに必要なこと（' + needs.length + "件）</div>" + needs.map(function (it) {
+          return '<a class="ov-uc-ndi" data-ext="1" href="' + ovItemHref(it) + '" target="_blank" rel="noopener"><i class="ov-uc-dot"></i><b>' + esc((OV_UC_KIND[it.kind] || "").replace(/^\S+\s/, "") + "「" + (it.title || "") + "」") + "</b>" +
+            (label ? '<span class="ov-uc-pl" style="background:' + tone[0] + ";color:" + tone[1] + '">' + esc(label) + "</span>" : "") + "</a>";
         }).join("") + "</div>"
       : "";
     var c = card.counts;
     var cnt = c ? "（動画 " + c.video.done + "/" + c.video.total + "・Quiz " + c.quiz.done + "/" + c.quiz.total + (c.paper.total > 0 ? "・紙 " + c.paper.done + "/" + c.paper.total : "") + "）" : "";
     var mat = (card.videos || []).map(function (v) {
-      return '<a class="ov-ucmi' + (v.watched ? " dn" : "") + '" data-ext="1" href="' + ovVideoHref(s, v) + '" target="_blank" rel="noopener"><span>' + (v.watched ? "✓" : "▶") + "</span><span class=\"ov-ucmt\">" + esc(v.title) + "</span></a>";
+      return '<a class="ov-uc-mi' + (v.watched ? " dn" : "") + '" data-ext="1" href="' + ovVideoHref(s, v) + '" target="_blank" rel="noopener"><span>' + (v.watched ? "✓" : "▶") + "</span><span class=\"ov-uc-mt\">" + esc(v.title) + "</span></a>";
     }).join("") + items.filter(function (it) { return it.kind !== "video"; }).map(function (it) {
-      return '<a class="ov-ucmi" data-ext="1" href="' + ovItemHref(it) + '" target="_blank" rel="noopener"><span>◆</span><span class="ov-ucmt">' + esc(it.title || "") + "</span></a>";
+      return '<a class="ov-uc-mi" data-ext="1" href="' + ovItemHref(it) + '" target="_blank" rel="noopener"><span>◆</span><span class="ov-uc-mt">' + esc(it.title || "") + "</span></a>";
     }).join("");
     var locked = card.paperLocked != null ? card.paperLocked : (steps[4] && !pd(steps[4]) && steps[5] === "todo");
-    return '<div class="ov-ucc"><div class="ov-uch"><b>' + esc(u.code || u.unitId) + "</b>" +
+    return '<div class="ov-uc-c"><div class="ov-uc-h"><b>' + esc(u.code || u.unitId) + "</b>" +
       (u.title ? "<span>" + esc(u.title) + "</span>" : "") +
-      (label ? '<span class="ov-ucpl" style="background:' + tone[0] + ";color:" + tone[1] + '">' + esc(label) + "</span>" : "") +
-      '</div><div class="ov-uclad">' + ladder + "</div>" + nextBox + needBox +
-      (locked ? '<div class="ov-uclock">🔒 紙テストは Quizマスター後に解禁されます</div>' : "") +
-      '<button type="button" class="ov-ucmb" data-ov-ucmat aria-expanded="false">教材一覧 ▾ ' + esc(cnt) + '</button>' +
-      '<div class="ov-ucml" hidden>' + (mat || '<div class="ov-uclock">教材の一覧は StudyApp で開けます</div>') + "</div></div>";
+      (label ? '<span class="ov-uc-pl" style="background:' + tone[0] + ";color:" + tone[1] + '">' + esc(label) + "</span>" : "") +
+      '</div><div class="ov-uc-lad">' + ladder + "</div>" + nextBox + needBox +
+      (locked ? '<div class="ov-uc-lock">🔒 紙テストは Quizマスター後に解禁されます</div>' : "") +
+      '<button type="button" class="ov-uc-mb" data-ov-uc-mat aria-expanded="false">教材一覧 ▾ ' + esc(cnt) + '</button>' +
+      '<div class="ov-uc-ml" hidden>' + (mat || '<div class="ov-uc-lock">教材の一覧は StudyApp で開けます</div>') + "</div></div>";
   }
   function ovOrd(k){var i=OV_ORDER.indexOf(k);return i<0?99:i;}
   var OV_CACHE_KEY='tdt_top_ov_v1';
