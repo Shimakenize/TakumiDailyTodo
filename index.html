@@ -1401,7 +1401,7 @@ body.sc-land main{flex:1;min-height:0;padding:6px max(8px,env(safe-area-inset-ri
   function ovOrd(k){var i=OV_ORDER.indexOf(k);return i<0?99:i;}
   var OV_CACHE_KEY='tdt_top_ov_v1';
   var OV_STEPS=['一通り','誤答','全問','復習','Quiz完','紙実施','紙誤答','紙完'];
-  var OV_STYLE={kok:['国','#7B2D26'],sug:['数','#673AB7'],eng:['E','#1E88E5'],rik:['理','#37474F'],sha:['社','#795548'],ong:['音','#8E24AA'],bij:['美','#8D6E63'],hok:['保','#00838F'],gik:['技','#558B2F']};
+  var OV_STYLE={eiken:['検','#9333EA'],kok:['国','#7B2D26'],sug:['数','#673AB7'],eng:['E','#1E88E5'],rik:['理','#37474F'],sha:['社','#795548'],ong:['音','#8E24AA'],bij:['美','#8D6E63'],hok:['保','#00838F'],gik:['技','#558B2F']};
   function ovLoadCache(){try{var d=JSON.parse(localStorage.getItem(OV_CACHE_KEY)||'null');return d&&Array.isArray(d.subjects)?d:null;}catch(e){return null;}}
   function ovSaveCache(d){try{localStorage.setItem(OV_CACHE_KEY,JSON.stringify(d));}catch(e){}}
   function loadTopOverview(fresh){
